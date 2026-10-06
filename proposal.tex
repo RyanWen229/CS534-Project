@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlist{nosep,leftmargin=*}
+\titleformat{\section}{\bfseries\normalsize}{\thesection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{0.55em}{0.20em}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.4em}{}
+\titlespacing*{\subsection}{0pt}{0.35em}{0.15em}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Do Airport and Route Clusters Improve Flight Delay Prediction?\\[-1pt]
+A Temporally Valid Study of Aeolus}\par
+\vspace{0.25em}
+[Name 1] \quad [Name 2] \quad [Name 3]
+\end{center}
+\vspace{-0.55em}
+
+\section{Motivation and Research Question}
+Flight delays are a large-scale operational forecasting problem in which airport congestion, route structure, carrier schedules, weather, and temporal distribution shift interact. Aeolus, introduced in the NeurIPS 2025 Datasets and Benchmarks track, was designed as a temporally structured benchmark for this setting and includes aligned tabular, flight-chain, and flight-network data \cite{xu2025aeolus}. Our project asks a narrower question that is suitable for a graduate machine learning project: \emph{do clusters that summarize airport operational/network patterns and route characteristics add predictive information beyond standard schedule variables, leakage-safe weather, and raw airport/route identifiers when evaluated on future flights?} We hypothesize that clustering may help sparse routes and smaller airports by pooling information across similar entities, while offering less benefit for high-volume entities already well represented in training. Carrier identity will be retained as a covariate and used for subgroup analysis rather than treated as the main clustering target.
+
+\section{Related Work}
+Flight-delay studies use operational, meteorological, sequential, and network features; Sternberg et al. review this literature and common evaluation issues \cite{sternberg2020review}. Aeolus adds explicit temporal splits and aligned tabular, chain, and graph structures \cite{xu2025aeolus}. Rather than propose a new architecture, we test whether interpretable airport/route groupings add useful inductive bias under future-flight evaluation. We will use standardized-feature $k$-means \cite{macqueen1967} and, if feasible, a simple community-detection grouping on the training-period airport network \cite{blondel2008}.
+
+\section{Dataset and Eligibility}
+Aeolus is a published NeurIPS benchmark covering 2016--2024. The paper reports 54,674,003 processed flights, approximately 320 airports, and 22 tabular features, far above the course requirement that samples $\times$ features be at least one million \cite{xu2025aeolus}. Features include carrier/flight identifiers, airports, schedules, duration, coordinates, and weather variables. We will use a manageable multi-season recent subset in chronological order that remains well above the size threshold.
+
+The paper states that flight and airport data originate from the U.S. Bureau of Transportation Statistics and weather data from Meteostat, but the authors' current repository points to Kaggle for distribution of the prepared Aeolus dataset. Because the assignment prohibits Kaggle as a dataset source, we will confirm with the instructor whether an author-released NeurIPS benchmark hosted there qualifies before finalizing the dataset.
+
+\section{Methods and Feature Construction}
+The primary task is binary classification of whether arrival delay exceeds 15 minutes, matching the Aeolus benchmark definition \cite{xu2025aeolus}. A secondary task, if time permits, is regression of arrival-delay minutes. The primary prediction time is \emph{before scheduled departure}. Therefore, actual departure time or delay, taxi duration, air time, actual elapsed time, actual arrival information, and any measurement observed only after prediction time will be excluded. Historical weather will enter the primary model only if availability at prediction time is established; otherwise it will be omitted or analyzed separately. An optional post-departure experiment may use known departure delay but will be labeled as a different prediction setting.
+
+Airport descriptors will be computed using training-period data only and will include flight volume by time of day, route connectivity, carrier mix, and geographic location. Route descriptors will include training-period frequency, scheduled duration or distance, and endpoint-airport descriptors. After standardization, we will fit $k$-means to these descriptors; the number of clusters will be selected using training data and validation performance, never the test set. If feasible, we will also form communities from a training-period airport graph and compare these groups with feature-based clusters. Clustering is feature engineering, not the final prediction task. Delay outcomes will be excluded from the primary unsupervised clustering; any historical delay-rate feature will use past flights only and will be evaluated separately as a leakage-safe baseline or ablation.
+
+For supervised prediction, we will compare a historical-frequency or majority baseline, regularized logistic regression, and a gradient-boosted tree model such as XGBoost \cite{chen2016xgboost}. Raw origin, destination, route, and carrier identifiers will remain in the strong baseline through train-fitted categorical encoding. For each supervised model, we will compare standard features alone, standard features plus airport clusters, plus route clusters, and plus both. This design tests whether clusters add information rather than merely replacing informative identifiers with a weaker representation.
+
+\section{Evaluation and Expected Insights}
+We will use chronological train/validation/test partitions, with an illustrative plan of training on 2022, validating on 2023, and testing on 2024, subject to inspection of file coverage. All preprocessing, categorical encoders, descriptor statistics, clusters, and hyperparameters will be fit without test data. Classification performance will be reported with ROC-AUC and PR-AUC, with calibration analysis if feasible; regression will use MAE. We will also break down performance by airport size, route frequency, carrier, and season. We expect cluster features, if useful, to help most in data-sparse regimes and will test whether gains persist after raw identifiers are included. This is a hypothesis, not a preliminary finding; predictive differences and cluster descriptions will not be interpreted causally.
+
+\section{Team Roles, Risks, and Feasibility}
+\textbf{Member 1} will lead the dataset audit, chronological pipeline, prediction-time feature audit, and leakage checks. \textbf{Member 2} will build airport/route descriptors, clustering methods, and cluster-interpretability plots. \textbf{Member 3} will implement supervised baselines, ablations, calibration, and subgroup evaluation. All three members will jointly review assumptions, integrate code, write the report, and prepare the oral defense. Key risks are computational cost, missing or inconsistent feature availability, sparse routes, temporal distribution shift, and the dataset-source eligibility question. The scope fallback is to use a multi-season chronological subset that still exceeds the course size threshold, begin with tabular models and airport clusters, and add network-based grouping only if time allows. We do not plan a full GNN or promise to outperform the benchmark.
+
+\vspace{-0.2em}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\bibitem{xu2025aeolus}
+L. Xu, X. Yuan, Y. Liang, S. Yin, and Y. Wu, ``Aeolus: A Multi-structural Flight Delay Dataset,'' \emph{Advances in Neural Information Processing Systems}, vol. 38, Datasets and Benchmarks Track, 2025.
+\bibitem{sternberg2020review}
+A. Sternberg et al., ``A Review of Flight Delay Prediction,'' \emph{Transportation Research Part C: Emerging Technologies}, vol. 120, 102776, 2020.
+\bibitem{macqueen1967}
+J. MacQueen, ``Some Methods for Classification and Analysis of Multivariate Observations,'' in \emph{Proc. 5th Berkeley Symp. Mathematical Statistics and Probability}, 1967.
+\bibitem{blondel2008}
+V. D. Blondel, J.-L. Guillaume, R. Lambiotte, and E. Lefebvre, ``Fast Unfolding of Communities in Large Networks,'' \emph{Journal of Statistical Mechanics: Theory and Experiment}, P10008, 2008.
+\bibitem{chen2016xgboost}
+T. Chen and C. Guestrin, ``XGBoost: A Scalable Tree Boosting System,'' in \emph{Proc. KDD}, 2016.
+\end{thebibliography}
+
+\end{document}
