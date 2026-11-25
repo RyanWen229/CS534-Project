@@ -8,10 +8,10 @@ __pycache__/
 venv/
 
 # Data, caches, and outputs
-data/
-checkpoints/
-runs/
-outputs/
+/data/
+/checkpoints/
+/runs/
+/outputs/
 *.csv
 *.parquet
 *.npz
