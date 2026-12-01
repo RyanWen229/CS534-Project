@@ -6,9 +6,9 @@ Predicting **arrival-delay minutes (`ARR_DELAY`) one hour before scheduled depar
 
 ---
 
-## 已验证的阶段流程
+## Verified Development Workflow
 
-运行 `.venv/bin/python -u scripts/run_workflow.py --epochs 3`，串联真实 UTC 数据、测试、训练与八类模型。详见 [完整流程说明](docs/workflow_zh.md)。这是单种子一月开发流程，正式跨年测试仍待完成。
+Run `.venv/bin/python -u scripts/run_workflow.py --epochs 3` to connect audited UTC records, tests, training, and all eight model variants. See the [workflow guide (Chinese)](docs/workflow_zh.md). This is a single-seed January development run; the full cross-year evaluation is still pending.
 
 ## Core Idea & Addressing the Hierarchy Critique
 
@@ -73,43 +73,44 @@ PYTHONPATH=src python3 scripts/train.py --data-dir data/synthetic --model full -
 Open [`notebooks/colab_train_aeolus.ipynb`](notebooks/colab_train_aeolus.ipynb) in Google Colab (T4 / L4 / A100 runtime). It downloads only `flight_with_weather_{2022,2023,2024}.csv` via Kaggle API, caches compact snapshot tensors to Google Drive, and runs the full ablation suite (`full`, `airport_only`, `airline_only`, `flat_cell`, `no_graph`, `stpn_airport`, `mlp`, `catboost`) in minutes using **snapshot-shared batching + AMP**.
 
 
-## Audited January pilot and project status
+## Audited January Pilot and Project Status
 
+See the [project status report (Chinese)](reports/project_status.md) for completed work, results, and remaining tasks.
 
-项目当前工作、结果与剩余事项见 [项目阶段工作说明](reports/project_status.md)。
+The current task follows the team's spotlight: predict arrival-delay minutes one hour before scheduled departure and evaluate the contribution of recent airport and airline operating context. `proposal.tex` retains the earlier classification plan and has not yet been updated to reflect the regression task.
 
-当前执行方案以团队提供的 spotlight 为准：在计划起飞前一小时预测到达延误分钟数，评估机场与航司近期运行上下文的贡献。proposal.tex 保留旧方案，尚未同步为回归任务。
+### Completed Work
 
-## 已实现
+- Downloaded the complete 2022 CSV and scanned it for dataset statistics.
+- Mapped airports to IANA time zones, reconstructed UTC event times, and checked time consistency.
+- Prepared a continuous two-week history window containing all eligible records in that period, with the first two days used for warm-up.
+- Constructed origin and destination carrier–airport histories, same-airport context from other carriers, and same-carrier context from other airports.
+- Computed observed departure/arrival counts, mean delays, observation masks, and overdue departure counts using recent history.
+- Verified cutoff boundaries, grouping, daylight saving transitions, overnight flights, and target-event exclusion.
+- Completed five matched input configurations for CatBoost and one-hot MLP, each with three random seeds.
+- Connected the audited UTC records to the merged graph models and completed a separate three-epoch development run for all eight variants.
 
-- 2022 年完整原始 CSV 下载与流式概况扫描。
-- 机场 IANA 时区映射，UTC 事件时间重建与一致性检查。
-- 连续两周、覆盖源文件中全部航司和机场的历史窗口；前两天用于预热。
-- 起终点各自的 carrier–airport 状态，以及同机场其他航司、同航司其他机场的历史摘要。
-- 1/3/6 小时内已观测起飞/到达次数、平均延误、观测掩码，以及逾期未起飞数量。
-- 截止时间、分组、夏令时测试与线性回归流程验证。
+### Historical Linear Pilot
 
-## 复现
-
-Python 3.9+，预处理和历史特征只使用标准库。线性模型另需 numpy、pandas、scikit-learn。
+Python 3.9+ is required. Preprocessing and rolling history construction use the standard library; the linear pilot also requires NumPy, pandas, and scikit-learn.
 
 ```sh
 python3 scripts/prepare_history.py data/raw/flight_with_weather_2022.csv
 python3 scripts/build_history_features.py data/processed/history_2022_jan.jsonl
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p test_history.py -v
 python3 scripts/pilot_regression.py
 ```
 
-数据和中间特征通过 .gitignore 排除；核查报告保留在 reports/。数据获取入口和时间假设见 reports/spotlight_progress.md。原先的 sample_audit 与 data_readiness 是旧 proposal 阶段核查；其中二分类目标不再作为主任务。
+Raw data and intermediate features are excluded through `.gitignore`; audit reports are retained in `reports/`. Data sources and time assumptions are documented in [the progress report (Chinese)](reports/spotlight_progress.md). The earlier `sample_audit` and `data_readiness` reports describe initial checks under the old proposal; binary classification is no longer the primary task.
 
-## 当前基线与审计
+### Reproducing the Rolling-History Baselines and Audits
 
-基线依赖固定在 requirements-baselines.txt；本轮 NumPy 2.0.2 在本机产生矩阵运算警告，已切换到虚拟环境内的 1.26.4 并重新训练，运行时将 RuntimeWarning 当作错误。
+Baseline dependencies are pinned in `requirements-baselines.txt`. NumPy 2.0.2 produced matrix-operation warnings on the development machine; the models were retrained with NumPy 1.26.4 in the project virtual environment, treating `RuntimeWarning` as an error.
 
 ```sh
-python3 -m venv --system-site-packages .venv
+python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-baselines.txt
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m unittest discover -s tests -p test_history.py -v
 .venv/bin/python scripts/audit_duplicates.py --database data/processed/duplicate_audit_fresh.sqlite
 .venv/bin/python scripts/prepare_history.py data/raw/flight_with_weather_2022.csv
 .venv/bin/python scripts/audit_window.py
@@ -120,8 +121,19 @@ python3 -m venv --system-site-packages .venv
 .venv/bin/python -W error::RuntimeWarning scripts/validate_baselines.py
 ```
 
-重复审计需要一个尚不存在的 SQLite 路径，避免混合不同扫描的数据。它会扫描全年原始 CSV，并记录当前 normalize 规则下窗口内的异常。
+The duplicate audit requires a new SQLite database path to avoid mixing separate scans. It scans the full-year CSV and records window-specific anomalies under the current normalization rules.
 
-完整结果见 reports/baselines_january.md。CatBoost 与 one-hot MLP 均有五组匹配输入、三个随机种子；验证集用于早停，是开发结果。模型与逐航班预测保存在 data/processed/baselines/。
+Full results are available in [the baseline report (Chinese)](reports/baselines_january.md). CatBoost and one-hot MLP each use five matched input configurations and three random seeds. The validation set is used for early stopping, so these are development results. Models and per-flight predictions are stored in `data/processed/baselines/`.
 
-The hierarchical GNN implementation above and the January pilot are separate pipelines. The merged GNN has now passed tests and a three-epoch real January development run; see [workflow results](reports/workflow_january.md). Their time alignment, binning, loss, and clipping settings must be reconciled before comparing scores. See [merge notes](reports/merge_notes.md).
+### Reproducing the Integrated Graph Workflow
+
+```sh
+.venv/bin/python -m pip install -r requirements-workflow.txt
+.venv/bin/python -u scripts/run_workflow.py --epochs 3
+```
+
+This workflow requires the audited data and metadata described in the [workflow guide (Chinese)](docs/workflow_zh.md). It runs the tests, checks time-window coverage, freezes training vocabularies and graphs, trains all eight model variants, saves predictions, and verifies reloaded models and metrics.
+
+The merged GNN has passed tests and a three-epoch real January development run; see the [workflow results (Chinese)](reports/workflow_january.md). The rolling-history baseline experiment and the integrated graph workflow use different history windows and preprocessing settings. Their scores should not be interpreted as a matched comparison. See the [merge notes (Chinese)](reports/merge_notes.md).
+
+Current development results do not establish that graph aggregation outperforms the constant or non-graph baselines. Multi-season experiments and the final 2024 held-out evaluation remain pending.
