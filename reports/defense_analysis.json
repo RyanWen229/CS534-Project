@@ -1,0 +1,3573 @@
+{
+  "main_metrics": {
+    "airline_only_seed1024": {
+      "run_name": "airline_only_seed1024",
+      "model": "airline_only",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.22734514640145,
+        "rmse": 55.26416477170819,
+        "p90_abs_err": 41.03125,
+        "f1_delay_gt15": 0.2881619727838955,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.98934802789374,
+        "rmse": 55.876271151124314,
+        "p90_abs_err": 43.375,
+        "f1_delay_gt15": 0.29410128975211147,
+        "n_flights": 6284670
+      },
+      "seconds": 282.17
+    },
+    "airline_only_seed2025": {
+      "run_name": "airline_only_seed2025",
+      "model": "airline_only",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.21550106543599,
+        "rmse": 55.26807211663691,
+        "p90_abs_err": 40.930761718750546,
+        "f1_delay_gt15": 0.2894257598172319,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.99365749636,
+        "rmse": 55.90183135398467,
+        "p90_abs_err": 43.28125,
+        "f1_delay_gt15": 0.2966799137671531,
+        "n_flights": 6284670
+      },
+      "seconds": 267.42
+    },
+    "airline_only": {
+      "run_name": "airline_only",
+      "model": "airline_only",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 21.20418615798173,
+        "rmse": 55.2414382526196,
+        "p90_abs_err": 41.1015625,
+        "f1_delay_gt15": 0.28986382707724584,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.978104750058613,
+        "rmse": 55.860210880075876,
+        "p90_abs_err": 43.5,
+        "f1_delay_gt15": 0.2962988665278742,
+        "n_flights": 6284670
+      },
+      "seconds": 996.34
+    },
+    "airport_only_seed1024": {
+      "run_name": "airport_only_seed1024",
+      "model": "airport_only",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 12,
+      "val_metrics": {
+        "mae": 21.02157845213718,
+        "rmse": 54.96321543854139,
+        "p90_abs_err": 40.4765625,
+        "f1_delay_gt15": 0.3103946483681316,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.79027996207616,
+        "rmse": 55.50738903470759,
+        "p90_abs_err": 42.8046875,
+        "f1_delay_gt15": 0.32336809441750014,
+        "n_flights": 6284670
+      },
+      "seconds": 286.91
+    },
+    "airport_only_seed2025": {
+      "run_name": "airport_only_seed2025",
+      "model": "airport_only",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.028534630549014,
+        "rmse": 54.98840630405964,
+        "p90_abs_err": 40.5,
+        "f1_delay_gt15": 0.310040073848078,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.80713000965397,
+        "rmse": 55.5571477838276,
+        "p90_abs_err": 42.8671875,
+        "f1_delay_gt15": 0.32237627094142973,
+        "n_flights": 6284670
+      },
+      "seconds": 274.29
+    },
+    "airport_only": {
+      "run_name": "airport_only",
+      "model": "airport_only",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 149027,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 21.01008753200711,
+        "rmse": 55.00237623641611,
+        "p90_abs_err": 40.71875,
+        "f1_delay_gt15": 0.3105327276351061,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.78114883543127,
+        "rmse": 55.54809548455529,
+        "p90_abs_err": 43.140625,
+        "f1_delay_gt15": 0.3225751785026516,
+        "n_flights": 6284670
+      },
+      "seconds": 1019.87
+    },
+    "catboost_mae": {
+      "run_name": "catboost_mae",
+      "model": "catboost",
+      "seed": 42,
+      "loss": "MAE",
+      "val_metrics": {
+        "mae": 22.061908689977827,
+        "rmse": 56.8906407243257,
+        "p90_abs_err": 43.18064503669739,
+        "f1_delay_gt15": 0.020909457426732003,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.910157239099263,
+        "rmse": 57.95240234223003,
+        "p90_abs_err": 45.60578546524049,
+        "f1_delay_gt15": 0.015855728507395823,
+        "n_flights": 6284670
+      },
+      "seconds": 270.67
+    },
+    "catboost_rmse": {
+      "run_name": "catboost_rmse",
+      "model": "catboost",
+      "seed": 42,
+      "loss": "RMSE",
+      "val_metrics": {
+        "mae": 23.33920728390633,
+        "rmse": 54.403891748915385,
+        "p90_abs_err": 42.09942650794983,
+        "f1_delay_gt15": 0.42333669736799373,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 24.090612919721558,
+        "rmse": 54.935523819763425,
+        "p90_abs_err": 43.94359503984455,
+        "f1_delay_gt15": 0.428955304815734,
+        "n_flights": 6284670
+      },
+      "seconds": 281.86
+    },
+    "constant_mean": {
+      "run_name": "constant_mean",
+      "model": "constant_mean",
+      "constant_value": 6.9224090576171875,
+      "val_metrics": {
+        "mae": 26.241969875704235,
+        "rmse": 56.666266185679866,
+        "p90_abs_err": 41.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 27.1400164821231,
+        "rmse": 57.66537702223813,
+        "p90_abs_err": 42.92240905761719,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 6284670
+      },
+      "seconds": 0.58
+    },
+    "constant_median": {
+      "run_name": "constant_median",
+      "model": "constant_median",
+      "constant_value": -5.0,
+      "val_metrics": {
+        "mae": 23.028207289067602,
+        "rmse": 57.83214688797914,
+        "p90_abs_err": 46.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 23.828295041744436,
+        "rmse": 58.92201248935148,
+        "p90_abs_err": 48.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 6284670
+      },
+      "seconds": 0.63
+    },
+    "flat_cell_seed1024": {
+      "run_name": "flat_cell_seed1024",
+      "model": "flat_cell",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 152994,
+      "best_epoch": 12,
+      "val_metrics": {
+        "mae": 21.12867881775355,
+        "rmse": 55.13444093917214,
+        "p90_abs_err": 40.78125,
+        "f1_delay_gt15": 0.2970448870680134,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.878410905113334,
+        "rmse": 55.71206200190075,
+        "p90_abs_err": 43.125,
+        "f1_delay_gt15": 0.3051540292978126,
+        "n_flights": 6284670
+      },
+      "seconds": 469.86
+    },
+    "flat_cell_seed2025": {
+      "run_name": "flat_cell_seed2025",
+      "model": "flat_cell",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 152994,
+      "best_epoch": 10,
+      "val_metrics": {
+        "mae": 21.138343443011525,
+        "rmse": 55.177674302673836,
+        "p90_abs_err": 41.2890625,
+        "f1_delay_gt15": 0.2958401836217998,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.868368195000105,
+        "rmse": 55.71928756008628,
+        "p90_abs_err": 43.6171875,
+        "f1_delay_gt15": 0.3065858075414869,
+        "n_flights": 6284670
+      },
+      "seconds": 468.88
+    },
+    "flat_cell": {
+      "run_name": "flat_cell",
+      "model": "flat_cell",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 152994,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 21.12033319501735,
+        "rmse": 55.13632985669492,
+        "p90_abs_err": 40.890625,
+        "f1_delay_gt15": 0.2967762560327432,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.871543777820193,
+        "rmse": 55.72345335588399,
+        "p90_abs_err": 43.28125,
+        "f1_delay_gt15": 0.30378869874731007,
+        "n_flights": 6284670
+      },
+      "seconds": 943.22
+    },
+    "full_l1": {
+      "run_name": "full_l1",
+      "model": "full",
+      "seed": 42,
+      "loss": "l1",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 15,
+      "val_metrics": {
+        "mae": 20.94880651569572,
+        "rmse": 55.07944738729634,
+        "p90_abs_err": 41.0546875,
+        "f1_delay_gt15": 0.30675071906736123,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.71189920871441,
+        "rmse": 55.611958762483304,
+        "p90_abs_err": 43.40234375,
+        "f1_delay_gt15": 0.320324808463346,
+        "n_flights": 6284670
+      },
+      "seconds": 1225.86
+    },
+    "full_mse": {
+      "run_name": "full_mse",
+      "model": "full",
+      "seed": 42,
+      "loss": "mse",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 2,
+      "val_metrics": {
+        "mae": 22.347233929444215,
+        "rmse": 54.238562707993076,
+        "p90_abs_err": 41.1015625,
+        "f1_delay_gt15": 0.4101832489434433,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 23.11630496434074,
+        "rmse": 54.697665692472775,
+        "p90_abs_err": 42.9375,
+        "f1_delay_gt15": 0.424757827221042,
+        "n_flights": 6284670
+      },
+      "seconds": 513.07
+    },
+    "full_no_mask": {
+      "run_name": "full_no_mask",
+      "model": "full",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": false,
+      "num_params": 182500,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 20.97724068287888,
+        "rmse": 54.90198401492092,
+        "p90_abs_err": 40.55078125,
+        "f1_delay_gt15": 0.31674265978382615,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.73876630027992,
+        "rmse": 55.416741847797034,
+        "p90_abs_err": 42.9150390625,
+        "f1_delay_gt15": 0.3289620266282293,
+        "n_flights": 6284670
+      },
+      "seconds": 1234.28
+    },
+    "full_seed1024": {
+      "run_name": "full_seed1024",
+      "model": "full",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 12,
+      "val_metrics": {
+        "mae": 20.984707142499154,
+        "rmse": 54.89931366881379,
+        "p90_abs_err": 40.3671875,
+        "f1_delay_gt15": 0.3145945908792542,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.76035001132488,
+        "rmse": 55.449204546219775,
+        "p90_abs_err": 42.661230468750546,
+        "f1_delay_gt15": 0.32564028797420025,
+        "n_flights": 6284670
+      },
+      "seconds": 433.79
+    },
+    "full_seed2025": {
+      "run_name": "full_seed2025",
+      "model": "full",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 20.974782943515063,
+        "rmse": 54.96421598767497,
+        "p90_abs_err": 40.46875,
+        "f1_delay_gt15": 0.31022398188089456,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.745833639509648,
+        "rmse": 55.51090937156311,
+        "p90_abs_err": 42.8125,
+        "f1_delay_gt15": 0.3209212864260765,
+        "n_flights": 6284670
+      },
+      "seconds": 328.51
+    },
+    "full": {
+      "run_name": "full",
+      "model": "full",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 20.984901181717916,
+        "rmse": 54.892198605262735,
+        "p90_abs_err": 40.4609375,
+        "f1_delay_gt15": 0.31843320252798074,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.750112600408677,
+        "rmse": 55.41143020181193,
+        "p90_abs_err": 42.815527343750546,
+        "f1_delay_gt15": 0.32965525832708503,
+        "n_flights": 6284670
+      },
+      "seconds": 412.19
+    },
+    "mlp": {
+      "run_name": "mlp",
+      "model": "mlp",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 46641,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.566788547168514,
+        "rmse": 55.68831826209426,
+        "p90_abs_err": 41.6953125,
+        "f1_delay_gt15": 0.2544072318366619,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.358680745557237,
+        "rmse": 56.396764756336474,
+        "p90_abs_err": 44.078125,
+        "f1_delay_gt15": 0.2674858744284867,
+        "n_flights": 6284670
+      },
+      "seconds": 588.73
+    },
+    "no_graph_seed1024": {
+      "run_name": "no_graph_seed1024",
+      "model": "no_graph",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 115426,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.334254272510716,
+        "rmse": 55.458855590799075,
+        "p90_abs_err": 41.28125,
+        "f1_delay_gt15": 0.2726474651182584,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.10720779817305,
+        "rmse": 56.14205606136051,
+        "p90_abs_err": 43.59375,
+        "f1_delay_gt15": 0.2786426339011754,
+        "n_flights": 6284670
+      },
+      "seconds": 227.35
+    },
+    "no_graph_seed2025": {
+      "run_name": "no_graph_seed2025",
+      "model": "no_graph",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 115426,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.33990790904501,
+        "rmse": 55.409946757804995,
+        "p90_abs_err": 41.0625,
+        "f1_delay_gt15": 0.27640745064660366,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.112489736613252,
+        "rmse": 56.084960417183474,
+        "p90_abs_err": 43.390625,
+        "f1_delay_gt15": 0.28266583777076343,
+        "n_flights": 6284670
+      },
+      "seconds": 226.16
+    },
+    "no_graph": {
+      "run_name": "no_graph",
+      "model": "no_graph",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 115426,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 21.340402277074265,
+        "rmse": 55.342937077522315,
+        "p90_abs_err": 41.28515625,
+        "f1_delay_gt15": 0.2863181211205703,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.104055779804906,
+        "rmse": 56.00346294453341,
+        "p90_abs_err": 43.625,
+        "f1_delay_gt15": 0.2906343169126987,
+        "n_flights": 6284670
+      },
+      "seconds": 812.97
+    },
+    "rewired_graph_seed1024": {
+      "run_name": "rewired_graph_seed1024",
+      "model": "rewired_graph",
+      "seed": 1024,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.092329946101618,
+        "rmse": 55.03326617049247,
+        "p90_abs_err": 40.515625,
+        "f1_delay_gt15": 0.3058991236296794,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.849472717452354,
+        "rmse": 55.61076798072163,
+        "p90_abs_err": 42.84375,
+        "f1_delay_gt15": 0.314182646531498,
+        "n_flights": 6284670
+      },
+      "seconds": 317.68
+    },
+    "rewired_graph_seed2025": {
+      "run_name": "rewired_graph_seed2025",
+      "model": "rewired_graph",
+      "seed": 2025,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 11,
+      "val_metrics": {
+        "mae": 21.083966390247813,
+        "rmse": 55.083879835839774,
+        "p90_abs_err": 40.578125,
+        "f1_delay_gt15": 0.3008941554594415,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.835869584552146,
+        "rmse": 55.656395184837365,
+        "p90_abs_err": 42.90625,
+        "f1_delay_gt15": 0.31032729303883255,
+        "n_flights": 6284670
+      },
+      "seconds": 318.28
+    },
+    "rewired_graph": {
+      "run_name": "rewired_graph",
+      "model": "rewired_graph",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 182500,
+      "best_epoch": 14,
+      "val_metrics": {
+        "mae": 21.078772595133398,
+        "rmse": 55.03639612430487,
+        "p90_abs_err": 40.75,
+        "f1_delay_gt15": 0.30531930879038316,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 21.83790082896304,
+        "rmse": 55.62063217103075,
+        "p90_abs_err": 43.14453125,
+        "f1_delay_gt15": 0.3134298440712632,
+        "n_flights": 6284670
+      },
+      "seconds": 1113.27
+    },
+    "stpn_airport": {
+      "run_name": "stpn_airport",
+      "model": "stpn_airport",
+      "seed": 42,
+      "loss": "huber",
+      "use_activity_mask": true,
+      "num_params": 81073,
+      "best_epoch": 8,
+      "val_metrics": {
+        "mae": 21.359404430263286,
+        "rmse": 55.467306019667795,
+        "p90_abs_err": 41.578125,
+        "f1_delay_gt15": 0.2706145716088569,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.168590640879675,
+        "rmse": 56.15057527293426,
+        "p90_abs_err": 44.244140625,
+        "f1_delay_gt15": 0.287571189279732,
+        "n_flights": 6284670
+      },
+      "seconds": 627.38
+    }
+  },
+  "paired_cis": {
+    "airport_only": {
+      "delta_mae": [
+        -0.0318,
+        -0.0464,
+        -0.0206
+      ],
+      "delta_rmse": [
+        -0.1378,
+        -0.1732,
+        -0.1111
+      ]
+    },
+    "airline_only": {
+      "delta_mae": [
+        -0.2276,
+        -0.2579,
+        -0.1983
+      ],
+      "delta_rmse": [
+        -0.4477,
+        -0.5411,
+        -0.3709
+      ]
+    },
+    "flat_cell": {
+      "delta_mae": [
+        -0.1217,
+        -0.1419,
+        -0.1014
+      ],
+      "delta_rmse": [
+        -0.3121,
+        -0.3767,
+        -0.2563
+      ]
+    },
+    "rewired_graph": {
+      "delta_mae": [
+        -0.0879,
+        -0.1042,
+        -0.0714
+      ],
+      "delta_rmse": [
+        -0.2094,
+        -0.2552,
+        -0.1716
+      ]
+    },
+    "no_graph": {
+      "delta_mae": [
+        -0.3542,
+        -0.3958,
+        -0.3132
+      ],
+      "delta_rmse": [
+        -0.5935,
+        -0.7388,
+        -0.4714
+      ]
+    },
+    "stpn_airport": {
+      "delta_mae": [
+        -0.4236,
+        -0.579,
+        -0.3287
+      ],
+      "delta_rmse": [
+        -0.7464,
+        -0.9951,
+        -0.5804
+      ]
+    },
+    "mlp": {
+      "delta_mae": [
+        -0.6094,
+        -0.6846,
+        -0.5371
+      ],
+      "delta_rmse": [
+        -0.986,
+        -1.1664,
+        -0.8295
+      ]
+    },
+    "catboost_mae": {
+      "delta_mae": [
+        -1.1658,
+        -1.4096,
+        -0.9708
+      ],
+      "delta_rmse": [
+        -2.5524,
+        -3.2708,
+        -2.0421
+      ]
+    },
+    "catboost_rmse": {
+      "delta_mae": [
+        -2.3417,
+        -2.5096,
+        -2.1898
+      ],
+      "delta_rmse": [
+        0.4762,
+        0.371,
+        0.5718
+      ]
+    },
+    "constant_median": {
+      "delta_mae": [
+        -2.0876,
+        -2.446,
+        -1.8141
+      ],
+      "delta_rmse": [
+        -3.5254,
+        -4.4587,
+        -2.8174
+      ]
+    },
+    "constant_mean": {
+      "delta_mae": [
+        -5.3903,
+        -5.669,
+        -5.0876
+      ],
+      "delta_rmse": [
+        -2.2661,
+        -2.8308,
+        -1.8474
+      ]
+    }
+  },
+  "subgroups": {
+    "severity": {
+      "full": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.805322571881655,
+          "rmse": 13.278568624313602,
+          "p90_abs_err": 20.515625,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.043959546924121,
+          "rmse": 14.755831034313013,
+          "p90_abs_err": 21.1015625,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 30.930806099888542,
+          "rmse": 34.60008790304599,
+          "p90_abs_err": 52.33203125,
+          "f1_delay_gt15": 0.2796726810759608,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 132.4953143214967,
+          "rmse": 195.83430978508508,
+          "p90_abs_err": 233.26679687500007,
+          "f1_delay_gt15": 0.49330096184504196,
+          "n_flights": 453649
+        }
+      },
+      "airport_only": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.6321454057429,
+          "rmse": 13.06601588465493,
+          "p90_abs_err": 20.1953125,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.295887355875285,
+          "rmse": 14.913667465575356,
+          "p90_abs_err": 21.375,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.272111164847725,
+          "rmse": 34.89221097867077,
+          "p90_abs_err": 52.710742187500045,
+          "f1_delay_gt15": 0.2715154870200727,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 133.2841414846313,
+          "rmse": 196.3769130624713,
+          "p90_abs_err": 234.16835937500002,
+          "f1_delay_gt15": 0.48360085839779116,
+          "n_flights": 453649
+        }
+      },
+      "airline_only": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.679631479094656,
+          "rmse": 13.081558830010266,
+          "p90_abs_err": 20.400390625,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.19303130867324,
+          "rmse": 14.62992282061015,
+          "p90_abs_err": 21.0546875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.683052025534433,
+          "rmse": 35.16817192599632,
+          "p90_abs_err": 52.87890625,
+          "f1_delay_gt15": 0.2421060609341504,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 135.08661992761014,
+          "rmse": 197.5502092408171,
+          "p90_abs_err": 236.015625,
+          "f1_delay_gt15": 0.4496277423775617,
+          "n_flights": 453649
+        }
+      },
+      "flat_cell": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.623635709663084,
+          "rmse": 12.999584436129515,
+          "p90_abs_err": 20.15625,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.159220808514252,
+          "rmse": 14.677145271864722,
+          "p90_abs_err": 21.09375,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.571875404678718,
+          "rmse": 35.097268570097015,
+          "p90_abs_err": 52.796679687500045,
+          "f1_delay_gt15": 0.24816225063739936,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 134.37947035695575,
+          "rmse": 197.07716772717328,
+          "p90_abs_err": 235.15625,
+          "f1_delay_gt15": 0.45852552961224347,
+          "n_flights": 453649
+        }
+      },
+      "rewired_graph": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.677748948152756,
+          "rmse": 13.09785784272115,
+          "p90_abs_err": 20.296875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.175128985715885,
+          "rmse": 14.774458580162312,
+          "p90_abs_err": 21.1875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.39763360795267,
+          "rmse": 34.983453956693424,
+          "p90_abs_err": 52.71455078125007,
+          "f1_delay_gt15": 0.25952177278096866,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 133.7115461073411,
+          "rmse": 196.6368061357415,
+          "p90_abs_err": 234.46875,
+          "f1_delay_gt15": 0.4718676839640914,
+          "n_flights": 453649
+        }
+      },
+      "no_graph": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.82812533050726,
+          "rmse": 13.237840118999552,
+          "p90_abs_err": 20.734375,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.10270084012366,
+          "rmse": 14.484217636821873,
+          "p90_abs_err": 20.953125,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.615507213991155,
+          "rmse": 35.06853894180525,
+          "p90_abs_err": 52.7734375,
+          "f1_delay_gt15": 0.2399164851794799,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 135.8411138640862,
+          "rmse": 198.07498604798462,
+          "p90_abs_err": 237.140625,
+          "f1_delay_gt15": 0.43915387606100953,
+          "n_flights": 453649
+        }
+      },
+      "stpn_airport": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.716862594612312,
+          "rmse": 13.212605615229169,
+          "p90_abs_err": 20.4296875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.470579788926102,
+          "rmse": 14.94786672151632,
+          "p90_abs_err": 21.32421875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 32.02681854237311,
+          "rmse": 35.39973959152276,
+          "p90_abs_err": 53.17861328125002,
+          "f1_delay_gt15": 0.24042005559559354,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 136.1634120691638,
+          "rmse": 198.48432330566285,
+          "p90_abs_err": 237.93007812500002,
+          "f1_delay_gt15": 0.43241468795947385,
+          "n_flights": 453649
+        }
+      },
+      "mlp": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.934274722423371,
+          "rmse": 13.31959087899568,
+          "p90_abs_err": 21.013671875,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 12.056765529191546,
+          "rmse": 14.226257995748089,
+          "p90_abs_err": 20.7265625,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 31.824071595104467,
+          "rmse": 35.149735737397776,
+          "p90_abs_err": 52.767578125,
+          "f1_delay_gt15": 0.22167579947185626,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 138.1594963421886,
+          "rmse": 199.58263127641706,
+          "p90_abs_err": 240.04375000000005,
+          "f1_delay_gt15": 0.4034960223683493,
+          "n_flights": 453649
+        }
+      },
+      "catboost_mae": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.38902028801577,
+          "rmse": 12.150882297009518,
+          "p90_abs_err": 20.10531144142151,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 11.297715341187146,
+          "rmse": 12.625487585881102,
+          "p90_abs_err": 19.01179666519165,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 34.18715749680647,
+          "rmse": 36.63674799720671,
+          "p90_abs_err": 53.565886592865,
+          "f1_delay_gt15": 0.011660914993619684,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 148.07935524295905,
+          "rmse": 206.07118293336237,
+          "p90_abs_err": 250.75696210861207,
+          "f1_delay_gt15": 0.02343647882046411,
+          "n_flights": 453649
+        }
+      },
+      "catboost_rmse": {
+        "Early/On-time (<=0m)": {
+          "mae": 16.210501489304487,
+          "rmse": 20.54048947673353,
+          "p90_abs_err": 32.21452035903931,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 10.341580854013385,
+          "rmse": 14.284786460742193,
+          "p90_abs_err": 20.299166965484623,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 23.874455523753756,
+          "rmse": 28.192829625065773,
+          "p90_abs_err": 44.70167422294617,
+          "f1_delay_gt15": 0.5120729472140763,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 124.72956740548224,
+          "rmse": 190.27219381450865,
+          "p90_abs_err": 225.43849945068368,
+          "f1_delay_gt15": 0.6820957527162861,
+          "n_flights": 453649
+        }
+      },
+      "constant_median": {
+        "Early/On-time (<=0m)": {
+          "mae": 9.642435368211013,
+          "rmse": 12.4872379773431,
+          "p90_abs_err": 21.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 11.815655700534082,
+          "rmse": 12.550863092679789,
+          "p90_abs_err": 18.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 36.980522608039045,
+          "rmse": 39.01076785608328,
+          "p90_abs_err": 56.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 152.4073722194913,
+          "rmse": 208.91343548599042,
+          "p90_abs_err": 255.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 453649
+        }
+      },
+      "constant_mean": {
+        "Early/On-time (<=0m)": {
+          "mae": 20.656069467918368,
+          "rmse": 22.50172202307652,
+          "p90_abs_err": 32.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4009250
+        },
+        "Minor (1-15m)": {
+          "mae": 3.641077630280905,
+          "rmse": 4.233891946764424,
+          "p90_abs_err": 6.0775909423828125,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1009958
+        },
+        "Moderate (15-60m)": {
+          "mae": 25.058113550421854,
+          "rmse": 27.967660092745852,
+          "p90_abs_err": 44.07759094238281,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 811813
+        },
+        "Severe (>60m)": {
+          "mae": 140.4849631618741,
+          "rmse": 200.38173892423836,
+          "p90_abs_err": 243.0775909423828,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 453649
+        }
+      }
+    },
+    "route_sparsity": {
+      "full": {
+        "Unseen in 2022": {
+          "mae": 23.478989668596256,
+          "rmse": 62.46747563566295,
+          "p90_abs_err": 43.87734375000002,
+          "f1_delay_gt15": 0.2436510307738273,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.390497793486695,
+          "rmse": 60.90533446117327,
+          "p90_abs_err": 44.775781249999994,
+          "f1_delay_gt15": 0.3040084388185654,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.456482619983092,
+          "rmse": 60.23122918782596,
+          "p90_abs_err": 42.7890625,
+          "f1_delay_gt15": 0.30340197684007575,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.515088574005123,
+          "rmse": 53.852044134943505,
+          "p90_abs_err": 42.78515625,
+          "f1_delay_gt15": 0.3377145185878375,
+          "n_flights": 4841097
+        }
+      },
+      "airport_only": {
+        "Unseen in 2022": {
+          "mae": 23.439233687918186,
+          "rmse": 62.51155811748898,
+          "p90_abs_err": 43.991989898681645,
+          "f1_delay_gt15": 0.23913861907988856,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.49939787230931,
+          "rmse": 61.03430005194319,
+          "p90_abs_err": 45.174218749999994,
+          "f1_delay_gt15": 0.3019901021375171,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.495464450175426,
+          "rmse": 60.38234066332158,
+          "p90_abs_err": 43.1796875,
+          "f1_delay_gt15": 0.2942366915970084,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.5436482128464,
+          "rmse": 53.98582880849823,
+          "p90_abs_err": 43.09375,
+          "f1_delay_gt15": 0.3310664358940221,
+          "n_flights": 4841097
+        }
+      },
+      "airline_only": {
+        "Unseen in 2022": {
+          "mae": 23.56426080138113,
+          "rmse": 62.443132884109986,
+          "p90_abs_err": 43.78691406250002,
+          "f1_delay_gt15": 0.22936616507067945,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.581242879259623,
+          "rmse": 61.309137661583975,
+          "p90_abs_err": 45.3984375,
+          "f1_delay_gt15": 0.259651863423343,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.66348984511562,
+          "rmse": 60.585088688104406,
+          "p90_abs_err": 43.359375,
+          "f1_delay_gt15": 0.27144460526038644,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.750913173752604,
+          "rmse": 54.33724348713069,
+          "p90_abs_err": 43.51171875,
+          "f1_delay_gt15": 0.30395716491118363,
+          "n_flights": 4841097
+        }
+      },
+      "flat_cell": {
+        "Unseen in 2022": {
+          "mae": 23.593784366366336,
+          "rmse": 62.49858030417367,
+          "p90_abs_err": 43.88351440429689,
+          "f1_delay_gt15": 0.22770688469473524,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.577047964844557,
+          "rmse": 61.18907355556177,
+          "p90_abs_err": 45.0,
+          "f1_delay_gt15": 0.2802617230098146,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.60252728303172,
+          "rmse": 60.53717368837391,
+          "p90_abs_err": 43.1953125,
+          "f1_delay_gt15": 0.27557204179542366,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.628959087287722,
+          "rmse": 54.170472259419725,
+          "p90_abs_err": 43.266992187500364,
+          "f1_delay_gt15": 0.31222783759064276,
+          "n_flights": 4841097
+        }
+      },
+      "rewired_graph": {
+        "Unseen in 2022": {
+          "mae": 23.62267518032616,
+          "rmse": 62.523464018359675,
+          "p90_abs_err": 44.05703125000002,
+          "f1_delay_gt15": 0.23210100551901414,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.530362452460086,
+          "rmse": 61.15563035412143,
+          "p90_abs_err": 45.092187499999994,
+          "f1_delay_gt15": 0.2800196046397647,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.583843869049037,
+          "rmse": 60.4447246888271,
+          "p90_abs_err": 43.125,
+          "f1_delay_gt15": 0.28447702718746287,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.590720785264985,
+          "rmse": 54.06158845460497,
+          "p90_abs_err": 43.109375,
+          "f1_delay_gt15": 0.322248112908048,
+          "n_flights": 4841097
+        }
+      },
+      "no_graph": {
+        "Unseen in 2022": {
+          "mae": 23.715082816422786,
+          "rmse": 62.61771255768998,
+          "p90_abs_err": 44.106250000000045,
+          "f1_delay_gt15": 0.21691006917755573,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 23.87601810516154,
+          "rmse": 61.327390237748844,
+          "p90_abs_err": 45.5,
+          "f1_delay_gt15": 0.2626284956339118,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.807991013279576,
+          "rmse": 60.73973966758628,
+          "p90_abs_err": 43.615234375,
+          "f1_delay_gt15": 0.26275871867187806,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.86915924348206,
+          "rmse": 54.47881721776955,
+          "p90_abs_err": 43.59375,
+          "f1_delay_gt15": 0.29899758198934195,
+          "n_flights": 4841097
+        }
+      },
+      "stpn_airport": {
+        "Unseen in 2022": {
+          "mae": 23.755469312930927,
+          "rmse": 62.96024329872563,
+          "p90_abs_err": 44.83046875000002,
+          "f1_delay_gt15": 0.20079260237780713,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 24.259297878460927,
+          "rmse": 62.04837625165259,
+          "p90_abs_err": 46.32382812499999,
+          "f1_delay_gt15": 0.26072114358864945,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 22.850613319995208,
+          "rmse": 60.876964007116314,
+          "p90_abs_err": 44.2578125,
+          "f1_delay_gt15": 0.2626744056592135,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 21.935484506370745,
+          "rmse": 54.617592075992725,
+          "p90_abs_err": 44.1953125,
+          "f1_delay_gt15": 0.2953145665563199,
+          "n_flights": 4841097
+        }
+      },
+      "mlp": {
+        "Unseen in 2022": {
+          "mae": 23.83865804444894,
+          "rmse": 62.91652616492208,
+          "p90_abs_err": 44.160937500000045,
+          "f1_delay_gt15": 0.1866138613861386,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 24.1466022757985,
+          "rmse": 62.17648040568152,
+          "p90_abs_err": 45.74765624999999,
+          "f1_delay_gt15": 0.2184701386116023,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 23.025474362867623,
+          "rmse": 61.082316653466236,
+          "p90_abs_err": 44.07041015625009,
+          "f1_delay_gt15": 0.2391008635599845,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 22.13515552992261,
+          "rmse": 54.88214104732794,
+          "p90_abs_err": 44.0546875,
+          "f1_delay_gt15": 0.27630643448226005,
+          "n_flights": 4841097
+        }
+      },
+      "catboost_mae": {
+        "Unseen in 2022": {
+          "mae": 24.117617511841736,
+          "rmse": 63.756789443253645,
+          "p90_abs_err": 44.50739217102528,
+          "f1_delay_gt15": 0.0015145778114350624,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 24.445481291445475,
+          "rmse": 63.40248814539342,
+          "p90_abs_err": 46.955794739723196,
+          "f1_delay_gt15": 0.005234491051849756,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 23.49351459138181,
+          "rmse": 62.380152520523296,
+          "p90_abs_err": 45.38510351181034,
+          "f1_delay_gt15": 0.007134381998466299,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 22.715972505182823,
+          "rmse": 56.53213310446544,
+          "p90_abs_err": 45.66051988601687,
+          "f1_delay_gt15": 0.018463628566619737,
+          "n_flights": 4841097
+        }
+      },
+      "catboost_rmse": {
+        "Unseen in 2022": {
+          "mae": 25.638324021633146,
+          "rmse": 61.40484399251289,
+          "p90_abs_err": 44.77886371612551,
+          "f1_delay_gt15": 0.36961378870092565,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 26.537219556991083,
+          "rmse": 60.688032805040706,
+          "p90_abs_err": 47.305333328247066,
+          "f1_delay_gt15": 0.3955789929928484,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 24.90840594433932,
+          "rmse": 59.58433670265548,
+          "p90_abs_err": 44.197828102111856,
+          "f1_delay_gt15": 0.4075436249834077,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 23.815876008824475,
+          "rmse": 53.430931431348256,
+          "p90_abs_err": 43.808116531372086,
+          "f1_delay_gt15": 0.4356846539912024,
+          "n_flights": 4841097
+        }
+      },
+      "constant_median": {
+        "Unseen in 2022": {
+          "mae": 24.649128373586173,
+          "rmse": 64.31181404307043,
+          "p90_abs_err": 46.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 24.91685973585184,
+          "rmse": 64.06409934288062,
+          "p90_abs_err": 49.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 24.27070479417348,
+          "rmse": 63.03847675140235,
+          "p90_abs_err": 47.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 23.683139379359677,
+          "rmse": 57.606235612557555,
+          "p90_abs_err": 49.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4841097
+        }
+      },
+      "constant_mean": {
+        "Unseen in 2022": {
+          "mae": 27.840233098317412,
+          "rmse": 63.17416692843956,
+          "p90_abs_err": 43.07759094238281,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 53578
+        },
+        "Sparse (1-99)": {
+          "mae": 27.956629944410587,
+          "rmse": 62.876779940043434,
+          "p90_abs_err": 44.07759094238281,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 67765
+        },
+        "Medium (100-999)": {
+          "mae": 27.675772519982665,
+          "rmse": 61.86585025219369,
+          "p90_abs_err": 42.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1322230
+        },
+        "Dense (>=1000)": {
+          "mae": 26.97450715168138,
+          "rmse": 56.32052714551233,
+          "p90_abs_err": 42.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 4841097
+        }
+      }
+    },
+    "airport_tier": {
+      "full": {
+        "Top-15 Hubs": {
+          "mae": 21.999685752268626,
+          "rmse": 52.07309900951763,
+          "p90_abs_err": 44.890625,
+          "f1_delay_gt15": 0.3403604169455771,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.07710865976162,
+          "rmse": 53.985294709115976,
+          "p90_abs_err": 41.28125,
+          "f1_delay_gt15": 0.33896265776961715,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.69237981183611,
+          "rmse": 66.21006720615937,
+          "p90_abs_err": 40.859375,
+          "f1_delay_gt15": 0.2660850131086947,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 24.809234160770206,
+          "rmse": 63.76172662840983,
+          "p90_abs_err": 51.75468749999999,
+          "f1_delay_gt15": 0.2631578947368421,
+          "n_flights": 72145
+        }
+      },
+      "airport_only": {
+        "Top-15 Hubs": {
+          "mae": 22.022201684386328,
+          "rmse": 52.22044114917268,
+          "p90_abs_err": 45.171875,
+          "f1_delay_gt15": 0.33282906600261647,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.120588231023756,
+          "rmse": 54.11688886425711,
+          "p90_abs_err": 41.62890625,
+          "f1_delay_gt15": 0.33265238325013113,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.716257874781302,
+          "rmse": 66.33727561388186,
+          "p90_abs_err": 41.2109375,
+          "f1_delay_gt15": 0.2582615674960411,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 24.70843866501143,
+          "rmse": 63.76698283122187,
+          "p90_abs_err": 51.25,
+          "f1_delay_gt15": 0.2602718802504964,
+          "n_flights": 72145
+        }
+      },
+      "airline_only": {
+        "Top-15 Hubs": {
+          "mae": 22.256831640529857,
+          "rmse": 52.55101972256473,
+          "p90_abs_err": 45.609375,
+          "f1_delay_gt15": 0.3113829766705903,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.30630683214453,
+          "rmse": 54.489074029690904,
+          "p90_abs_err": 41.9814453125,
+          "f1_delay_gt15": 0.2976319287965789,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.840899803612476,
+          "rmse": 66.50076706612022,
+          "p90_abs_err": 41.30078125,
+          "f1_delay_gt15": 0.24083889687530316,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.382758841877113,
+          "rmse": 63.054489550013585,
+          "p90_abs_err": 50.302734374999986,
+          "f1_delay_gt15": 0.31949450451653094,
+          "n_flights": 72145
+        }
+      },
+      "flat_cell": {
+        "Top-15 Hubs": {
+          "mae": 22.11854313741855,
+          "rmse": 52.38342533850123,
+          "p90_abs_err": 45.3955078125,
+          "f1_delay_gt15": 0.3175573699710653,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.210405532099085,
+          "rmse": 54.33211211365303,
+          "p90_abs_err": 41.6953125,
+          "f1_delay_gt15": 0.3100081152332082,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.792398579731657,
+          "rmse": 66.46449694035455,
+          "p90_abs_err": 41.2734375,
+          "f1_delay_gt15": 0.23853748884062412,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.039966527134606,
+          "rmse": 63.1661400196604,
+          "p90_abs_err": 48.951562499999966,
+          "f1_delay_gt15": 0.28955021326095387,
+          "n_flights": 72145
+        }
+      },
+      "rewired_graph": {
+        "Top-15 Hubs": {
+          "mae": 22.09449673028596,
+          "rmse": 52.29524262010124,
+          "p90_abs_err": 45.20000000000027,
+          "f1_delay_gt15": 0.3255579555472768,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.162252504729373,
+          "rmse": 54.19989277841566,
+          "p90_abs_err": 41.635986328125,
+          "f1_delay_gt15": 0.3210635854414555,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.76799330761821,
+          "rmse": 66.38631699715545,
+          "p90_abs_err": 41.109375,
+          "f1_delay_gt15": 0.24999124864353975,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.145108719534335,
+          "rmse": 63.62789202221673,
+          "p90_abs_err": 51.57499999999999,
+          "f1_delay_gt15": 0.27433240916386986,
+          "n_flights": 72145
+        }
+      },
+      "no_graph": {
+        "Top-15 Hubs": {
+          "mae": 22.39560487417475,
+          "rmse": 52.70883548811819,
+          "p90_abs_err": 45.671875,
+          "f1_delay_gt15": 0.3040107905303794,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.433699267386906,
+          "rmse": 54.633920480073996,
+          "p90_abs_err": 42.095703125,
+          "f1_delay_gt15": 0.2935461376577974,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 22.92973474900796,
+          "rmse": 66.61346314083261,
+          "p90_abs_err": 41.55029296875,
+          "f1_delay_gt15": 0.2366363286758108,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.22254370592002,
+          "rmse": 63.26395858629392,
+          "p90_abs_err": 49.52812499999999,
+          "f1_delay_gt15": 0.28752562085895417,
+          "n_flights": 72145
+        }
+      },
+      "stpn_airport": {
+        "Top-15 Hubs": {
+          "mae": 22.414575616634902,
+          "rmse": 52.845214087443196,
+          "p90_abs_err": 46.125,
+          "f1_delay_gt15": 0.2994639524537871,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.51876911909981,
+          "rmse": 54.74940662376352,
+          "p90_abs_err": 42.8662109375,
+          "f1_delay_gt15": 0.2980886796973421,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 23.065238873825592,
+          "rmse": 66.84731575333294,
+          "p90_abs_err": 42.25,
+          "f1_delay_gt15": 0.21577855417141933,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 24.937610276801745,
+          "rmse": 64.0654944523481,
+          "p90_abs_err": 51.69999999999999,
+          "f1_delay_gt15": 0.21203713584462705,
+          "n_flights": 72145
+        }
+      },
+      "mlp": {
+        "Top-15 Hubs": {
+          "mae": 22.635120129340773,
+          "rmse": 53.07904162965091,
+          "p90_abs_err": 46.077734375000546,
+          "f1_delay_gt15": 0.28907915120135574,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 21.684178399457167,
+          "rmse": 55.01989685048673,
+          "p90_abs_err": 42.5546875,
+          "f1_delay_gt15": 0.26775857749465826,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 23.233908562895035,
+          "rmse": 67.0767247921583,
+          "p90_abs_err": 42.20703125,
+          "f1_delay_gt15": 0.19040884546155823,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.096180378748777,
+          "rmse": 64.06924831099978,
+          "p90_abs_err": 51.374609375,
+          "f1_delay_gt15": 0.20962089837527875,
+          "n_flights": 72145
+        }
+      },
+      "catboost_mae": {
+        "Top-15 Hubs": {
+          "mae": 23.24313798925049,
+          "rmse": 54.79022582310346,
+          "p90_abs_err": 47.883143234252955,
+          "f1_delay_gt15": 0.02147423492199074,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 22.216410115473945,
+          "rmse": 56.585536159792596,
+          "p90_abs_err": 43.885093688964844,
+          "f1_delay_gt15": 0.014852456562329946,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 23.682506784060568,
+          "rmse": 68.31585487390858,
+          "p90_abs_err": 43.510417461395264,
+          "f1_delay_gt15": 0.00035620223651828506,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 25.477350068492427,
+          "rmse": 65.50607309316375,
+          "p90_abs_err": 54.15010553896427,
+          "f1_delay_gt15": 0.00038085565570648725,
+          "n_flights": 72145
+        }
+      },
+      "catboost_rmse": {
+        "Top-15 Hubs": {
+          "mae": 24.285306541142607,
+          "rmse": 51.65418553032755,
+          "p90_abs_err": 45.234925079345736,
+          "f1_delay_gt15": 0.44306404311848924,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 23.29479026498067,
+          "rmse": 53.59383866391987,
+          "p90_abs_err": 42.81314468383789,
+          "f1_delay_gt15": 0.4292264560505357,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 25.468728115314512,
+          "rmse": 65.44268216382076,
+          "p90_abs_err": 43.14563798904419,
+          "f1_delay_gt15": 0.3817157775427371,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 26.959024387784723,
+          "rmse": 62.06950595747543,
+          "p90_abs_err": 47.64436645507812,
+          "f1_delay_gt15": 0.4144885501332164,
+          "n_flights": 72145
+        }
+      },
+      "constant_median": {
+        "Top-15 Hubs": {
+          "mae": 24.236263989884286,
+          "rmse": 56.16207447785718,
+          "p90_abs_err": 52.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 23.129037538697666,
+          "rmse": 57.51661833335375,
+          "p90_abs_err": 47.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 24.41667987843896,
+          "rmse": 68.5201796718502,
+          "p90_abs_err": 44.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 26.08861320950863,
+          "rmse": 66.09076424989406,
+          "p90_abs_err": 56.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 72145
+        }
+      },
+      "constant_mean": {
+        "Top-15 Hubs": {
+          "mae": 27.177508291925598,
+          "rmse": 54.70733427788253,
+          "p90_abs_err": 44.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 2751363
+        },
+        "Medium Hubs": {
+          "mae": 26.483701440408616,
+          "rmse": 56.31526968007084,
+          "p90_abs_err": 41.07759094238281,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 2486261
+        },
+        "Regional Spokes": {
+          "mae": 28.59994939207593,
+          "rmse": 67.55867477387723,
+          "p90_abs_err": 40.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 1047046
+        },
+        "Cold-Start Cell": {
+          "mae": 28.914421741322474,
+          "rmse": 64.4238157345325,
+          "p90_abs_err": 46.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 72145
+        }
+      }
+    },
+    "bucket_counts": {
+      "severity": {
+        "Early/On-time (<=0m)": 4009250,
+        "Minor (1-15m)": 1009958,
+        "Moderate (15-60m)": 811813,
+        "Severe (>60m)": 453649
+      },
+      "route_sparsity": {
+        "Unseen in 2022": 53578,
+        "Sparse (1-99)": 67765,
+        "Medium (100-999)": 1322230,
+        "Dense (>=1000)": 4841097
+      },
+      "airport_tier": {
+        "Top-15 Hubs": 2751363,
+        "Medium Hubs": 2486261,
+        "Regional Spokes": 1047046,
+        "Cold-Start Cell": 72145
+      }
+    }
+  },
+  "monthly": {
+    "full": {
+      "1": {
+        "mae": 24.6671489043908,
+        "rmse": 63.340948994955056,
+        "p90_abs_err": 48.71640625000009,
+        "f1_delay_gt15": 0.39263591575672013,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.276545944892106,
+        "rmse": 47.50391282229934,
+        "p90_abs_err": 34.015625,
+        "f1_delay_gt15": 0.21381932213583058,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.302249848240137,
+        "rmse": 52.07301509662145,
+        "p90_abs_err": 39.142382812500045,
+        "f1_delay_gt15": 0.28632359623023146,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.417663697773328,
+        "rmse": 61.59767563455566,
+        "p90_abs_err": 53.75,
+        "f1_delay_gt15": 0.42169415909463087,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.543941347989982,
+        "rmse": 61.33637966367446,
+        "p90_abs_err": 50.03125,
+        "f1_delay_gt15": 0.339505671787171,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.32302536085848,
+        "rmse": 68.29762277713226,
+        "p90_abs_err": 61.879150390625,
+        "f1_delay_gt15": 0.454153609448712,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 23.842673456968537,
+        "rmse": 60.200523720326125,
+        "p90_abs_err": 49.609375,
+        "f1_delay_gt15": 0.33380173454824896,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.41371941381587,
+        "rmse": 45.06134697037357,
+        "p90_abs_err": 32.6171875,
+        "f1_delay_gt15": 0.14273568080958898,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.1629433163685,
+        "rmse": 41.66459457151918,
+        "p90_abs_err": 29.15625,
+        "f1_delay_gt15": 0.07721797630531028,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.397035491612783,
+        "rmse": 43.06521563494624,
+        "p90_abs_err": 32.4453125,
+        "f1_delay_gt15": 0.19178438903717207,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.30943888722407,
+        "rmse": 56.64818285845032,
+        "p90_abs_err": 43.078125,
+        "f1_delay_gt15": 0.3322312696403494,
+        "n_flights": 574422
+      }
+    },
+    "airport_only": {
+      "1": {
+        "mae": 24.72423818860286,
+        "rmse": 63.46047164828024,
+        "p90_abs_err": 49.234375,
+        "f1_delay_gt15": 0.38224908801795904,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.32766988877583,
+        "rmse": 47.62485847326191,
+        "p90_abs_err": 34.314257812500045,
+        "f1_delay_gt15": 0.2035510669490145,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.316273355120718,
+        "rmse": 52.178803278895536,
+        "p90_abs_err": 39.43359375,
+        "f1_delay_gt15": 0.27880895135934897,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.475213282226292,
+        "rmse": 61.88047862760057,
+        "p90_abs_err": 54.2109375,
+        "f1_delay_gt15": 0.41007498627202105,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.565140597213375,
+        "rmse": 61.463812278748485,
+        "p90_abs_err": 50.32187500000009,
+        "f1_delay_gt15": 0.3326634293642373,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.406785904988578,
+        "rmse": 68.52692179741679,
+        "p90_abs_err": 62.13916015625,
+        "f1_delay_gt15": 0.45100169779286925,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 23.86003729703122,
+        "rmse": 60.29057034034171,
+        "p90_abs_err": 49.90625,
+        "f1_delay_gt15": 0.32921237833239425,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.430521733875455,
+        "rmse": 45.131032445556215,
+        "p90_abs_err": 32.80078125,
+        "f1_delay_gt15": 0.14363690975566812,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.170638930258416,
+        "rmse": 41.72193223986785,
+        "p90_abs_err": 29.30078125,
+        "f1_delay_gt15": 0.07796057507040166,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.42082972481686,
+        "rmse": 43.17316220610592,
+        "p90_abs_err": 32.4921875,
+        "f1_delay_gt15": 0.18325323758333426,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.303372171262616,
+        "rmse": 56.77633801020662,
+        "p90_abs_err": 43.38242187500009,
+        "f1_delay_gt15": 0.3214107341811057,
+        "n_flights": 574422
+      }
+    },
+    "airline_only": {
+      "1": {
+        "mae": 24.998115776799366,
+        "rmse": 64.03443647825338,
+        "p90_abs_err": 49.70485839843751,
+        "f1_delay_gt15": 0.3479026606178755,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.61501303370467,
+        "rmse": 47.86530638138048,
+        "p90_abs_err": 34.796875,
+        "f1_delay_gt15": 0.1814877205426013,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.51948876019343,
+        "rmse": 52.55771172871211,
+        "p90_abs_err": 39.765625,
+        "f1_delay_gt15": 0.2532728569044766,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.748478342386765,
+        "rmse": 62.43311352244529,
+        "p90_abs_err": 55.03085937500009,
+        "f1_delay_gt15": 0.3825842124274111,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.731532247382948,
+        "rmse": 61.806875737633455,
+        "p90_abs_err": 50.75117187500007,
+        "f1_delay_gt15": 0.30773038962680516,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.53011155290745,
+        "rmse": 68.76193900721711,
+        "p90_abs_err": 63.328125,
+        "f1_delay_gt15": 0.42467569136170413,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 24.08356247924877,
+        "rmse": 60.721095822033874,
+        "p90_abs_err": 50.5,
+        "f1_delay_gt15": 0.2998935543778593,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.526802306898382,
+        "rmse": 45.20216669627114,
+        "p90_abs_err": 32.9375,
+        "f1_delay_gt15": 0.12561659429149627,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.291112257263,
+        "rmse": 41.73078864695779,
+        "p90_abs_err": 29.427929687499955,
+        "f1_delay_gt15": 0.06802214443534173,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.599229778881387,
+        "rmse": 43.33005823035303,
+        "p90_abs_err": 32.8515625,
+        "f1_delay_gt15": 0.1633079763334668,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.546086438725126,
+        "rmse": 57.060045769557945,
+        "p90_abs_err": 43.74179687500009,
+        "f1_delay_gt15": 0.29566295728225045,
+        "n_flights": 574422
+      }
+    },
+    "flat_cell": {
+      "1": {
+        "mae": 24.826690365331523,
+        "rmse": 63.75542703547583,
+        "p90_abs_err": 49.390625,
+        "f1_delay_gt15": 0.36450890987206647,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.4652044863589,
+        "rmse": 47.73965417224819,
+        "p90_abs_err": 34.4453125,
+        "f1_delay_gt15": 0.18770692385202245,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.411591102540083,
+        "rmse": 52.41355234094602,
+        "p90_abs_err": 39.6796875,
+        "f1_delay_gt15": 0.25770658212606407,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.570838915232187,
+        "rmse": 62.23798556796864,
+        "p90_abs_err": 54.72626953125007,
+        "f1_delay_gt15": 0.38571381829569834,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.63006987334802,
+        "rmse": 61.72918846689186,
+        "p90_abs_err": 50.697265625,
+        "f1_delay_gt15": 0.30821834426324957,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.51667488941395,
+        "rmse": 68.68212401023007,
+        "p90_abs_err": 63.169921875,
+        "f1_delay_gt15": 0.43321224219774607,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 23.97192707591172,
+        "rmse": 60.5319013348651,
+        "p90_abs_err": 50.15351562500018,
+        "f1_delay_gt15": 0.31046392655862254,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.47042293952589,
+        "rmse": 45.128474863049874,
+        "p90_abs_err": 32.6328125,
+        "f1_delay_gt15": 0.12801439077297497,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.22846717266015,
+        "rmse": 41.70665399267172,
+        "p90_abs_err": 29.265625,
+        "f1_delay_gt15": 0.06974133845501485,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.50158579294167,
+        "rmse": 43.172988849168014,
+        "p90_abs_err": 32.59375,
+        "f1_delay_gt15": 0.1777542185705451,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.408151866569433,
+        "rmse": 56.9112137831319,
+        "p90_abs_err": 43.5234375,
+        "f1_delay_gt15": 0.30492846616325625,
+        "n_flights": 574422
+      }
+    },
+    "rewired_graph": {
+      "1": {
+        "mae": 24.799099601943915,
+        "rmse": 63.61988740175707,
+        "p90_abs_err": 49.140625,
+        "f1_delay_gt15": 0.3741601517488344,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.433118375341326,
+        "rmse": 47.69774252797683,
+        "p90_abs_err": 34.35004882812501,
+        "f1_delay_gt15": 0.19781834128158746,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.38589787408791,
+        "rmse": 52.27474105201636,
+        "p90_abs_err": 39.49848632812501,
+        "f1_delay_gt15": 0.27076619385519557,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.544590020023136,
+        "rmse": 62.02776616279535,
+        "p90_abs_err": 54.38632812500009,
+        "f1_delay_gt15": 0.4017437777595374,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.595071262264526,
+        "rmse": 61.5237242160872,
+        "p90_abs_err": 50.345703125,
+        "f1_delay_gt15": 0.32360368582347665,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.434314685964726,
+        "rmse": 68.58135904668652,
+        "p90_abs_err": 62.65625,
+        "f1_delay_gt15": 0.4382888417290294,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 23.940048411390595,
+        "rmse": 60.450278097017,
+        "p90_abs_err": 50.23554687500018,
+        "f1_delay_gt15": 0.3160191859975877,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.44231750122854,
+        "rmse": 45.13089234656045,
+        "p90_abs_err": 32.74609375,
+        "f1_delay_gt15": 0.13366237857705435,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.207708459169943,
+        "rmse": 41.69034841881726,
+        "p90_abs_err": 29.3046875,
+        "f1_delay_gt15": 0.07273631222422472,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.473679631028336,
+        "rmse": 43.16784542055471,
+        "p90_abs_err": 32.633593750000045,
+        "f1_delay_gt15": 0.17916597807524928,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.378397815632464,
+        "rmse": 56.80205805464249,
+        "p90_abs_err": 43.411914062500045,
+        "f1_delay_gt15": 0.3162291552870867,
+        "n_flights": 574422
+      }
+    },
+    "no_graph": {
+      "1": {
+        "mae": 25.18442725342255,
+        "rmse": 64.26618812636747,
+        "p90_abs_err": 50.125,
+        "f1_delay_gt15": 0.3426349134861754,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.814634389055975,
+        "rmse": 47.974903356987724,
+        "p90_abs_err": 35.1171875,
+        "f1_delay_gt15": 0.17944470214034855,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.65388215688592,
+        "rmse": 52.64260715860406,
+        "p90_abs_err": 39.765625,
+        "f1_delay_gt15": 0.25307572996822625,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.874972563051738,
+        "rmse": 62.66290078707325,
+        "p90_abs_err": 55.40625,
+        "f1_delay_gt15": 0.3760626398210291,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.81084421990236,
+        "rmse": 61.915717998023666,
+        "p90_abs_err": 50.75,
+        "f1_delay_gt15": 0.30660056686852205,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 28.711037586336044,
+        "rmse": 69.19143999267222,
+        "p90_abs_err": 63.751953125,
+        "f1_delay_gt15": 0.4097668339233003,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 24.19923598365069,
+        "rmse": 60.946968578005844,
+        "p90_abs_err": 50.77070312500018,
+        "f1_delay_gt15": 0.2905851021271246,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.606320211841098,
+        "rmse": 45.20495220168431,
+        "p90_abs_err": 32.98046875,
+        "f1_delay_gt15": 0.12734711003881255,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.3658710827734,
+        "rmse": 41.680931503564175,
+        "p90_abs_err": 29.457128906249977,
+        "f1_delay_gt15": 0.0732986872244526,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.72402616860618,
+        "rmse": 43.30496029731615,
+        "p90_abs_err": 32.90625,
+        "f1_delay_gt15": 0.16560594006894722,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.645401753874552,
+        "rmse": 57.08114313242429,
+        "p90_abs_err": 44.0078125,
+        "f1_delay_gt15": 0.2885443075290372,
+        "n_flights": 574422
+      }
+    },
+    "stpn_airport": {
+      "1": {
+        "mae": 25.258287523104304,
+        "rmse": 64.15353974761156,
+        "p90_abs_err": 50.54296875,
+        "f1_delay_gt15": 0.3538880072545908,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 18.616445709784067,
+        "rmse": 47.949849540977986,
+        "p90_abs_err": 34.964376831054736,
+        "f1_delay_gt15": 0.17033189422558015,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.581795250068446,
+        "rmse": 52.64759964079528,
+        "p90_abs_err": 40.234375,
+        "f1_delay_gt15": 0.24237244158183122,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 25.931148181461197,
+        "rmse": 62.65583470770502,
+        "p90_abs_err": 55.453710937500034,
+        "f1_delay_gt15": 0.3748910847036577,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 24.890158808929307,
+        "rmse": 61.95503678933654,
+        "p90_abs_err": 51.14453125,
+        "f1_delay_gt15": 0.29761823481526223,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 29.405164660920434,
+        "rmse": 70.00473405711206,
+        "p90_abs_err": 66.0,
+        "f1_delay_gt15": 0.413505095174005,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 24.21104182618319,
+        "rmse": 60.84827895520829,
+        "p90_abs_err": 50.9375,
+        "f1_delay_gt15": 0.29009672173243173,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.610044684175083,
+        "rmse": 45.420923376331494,
+        "p90_abs_err": 33.38671875,
+        "f1_delay_gt15": 0.09522671994440583,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.367551872733056,
+        "rmse": 41.95342840623904,
+        "p90_abs_err": 29.765625,
+        "f1_delay_gt15": 0.044061935877552055,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.662633133879538,
+        "rmse": 43.51325475193407,
+        "p90_abs_err": 33.1328125,
+        "f1_delay_gt15": 0.14851306969001665,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.704551389648262,
+        "rmse": 57.28658160350751,
+        "p90_abs_err": 43.9797225952149,
+        "f1_delay_gt15": 0.2909815710364658,
+        "n_flights": 574422
+      }
+    },
+    "mlp": {
+      "1": {
+        "mae": 25.50290470091672,
+        "rmse": 64.68306101962439,
+        "p90_abs_err": 50.65625,
+        "f1_delay_gt15": 0.3183486976925601,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 19.029776604345752,
+        "rmse": 48.37127714632946,
+        "p90_abs_err": 35.671875,
+        "f1_delay_gt15": 0.13092822944320145,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 20.958416590598667,
+        "rmse": 52.999456122933836,
+        "p90_abs_err": 40.46748046875007,
+        "f1_delay_gt15": 0.23327949766795972,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 26.34177857247079,
+        "rmse": 63.3863706062576,
+        "p90_abs_err": 55.910131835937506,
+        "f1_delay_gt15": 0.35645198129874006,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 25.1146711695806,
+        "rmse": 62.35590093570596,
+        "p90_abs_err": 51.28437500000018,
+        "f1_delay_gt15": 0.281618132628933,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 29.058285452734047,
+        "rmse": 69.60941571891817,
+        "p90_abs_err": 64.5,
+        "f1_delay_gt15": 0.4001235609309841,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 24.390563365548893,
+        "rmse": 61.1323373634597,
+        "p90_abs_err": 50.86582031250009,
+        "f1_delay_gt15": 0.28027374509635483,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.731140930553938,
+        "rmse": 45.40711687816789,
+        "p90_abs_err": 33.1875,
+        "f1_delay_gt15": 0.09080666478885446,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.469014870450895,
+        "rmse": 41.826621494550636,
+        "p90_abs_err": 29.6015625,
+        "f1_delay_gt15": 0.039529819288616076,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 17.899281663088974,
+        "rmse": 43.762099712704035,
+        "p90_abs_err": 33.09375,
+        "f1_delay_gt15": 0.11670787217819266,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 22.892579301666842,
+        "rmse": 57.60125030884083,
+        "p90_abs_err": 44.32421875,
+        "f1_delay_gt15": 0.25312455302715553,
+        "n_flights": 574422
+      }
+    },
+    "catboost_mae": {
+      "1": {
+        "mae": 26.458989516922017,
+        "rmse": 66.94073551687616,
+        "p90_abs_err": 53.53780932426454,
+        "f1_delay_gt15": 0.02618993395581872,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 19.421917850455053,
+        "rmse": 48.77459173867073,
+        "p90_abs_err": 35.630357933044436,
+        "f1_delay_gt15": 0.011513115720915922,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 21.213426536590212,
+        "rmse": 54.2918569803601,
+        "p90_abs_err": 40.87363667488099,
+        "f1_delay_gt15": 0.01476502463984291,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 27.240290434265027,
+        "rmse": 66.06929743743116,
+        "p90_abs_err": 61.621074295044004,
+        "f1_delay_gt15": 0.02076151473523237,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 25.609575695902002,
+        "rmse": 63.91718053093177,
+        "p90_abs_err": 55.00488014221196,
+        "f1_delay_gt15": 0.01394403021206546,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 30.39321144442528,
+        "rmse": 72.87165638640842,
+        "p90_abs_err": 71.87832152843475,
+        "f1_delay_gt15": 0.023977409154703325,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 24.90515526800728,
+        "rmse": 62.62535195458964,
+        "p90_abs_err": 53.75342082977299,
+        "f1_delay_gt15": 0.011841932135495096,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 17.917022142468234,
+        "rmse": 45.74673610857578,
+        "p90_abs_err": 33.16569995880127,
+        "f1_delay_gt15": 0.0032192875270232167,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 16.665700161280604,
+        "rmse": 41.96358478436784,
+        "p90_abs_err": 29.650729227066037,
+        "f1_delay_gt15": 0.0012405801691940188,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 18.188859891689656,
+        "rmse": 44.281734633727396,
+        "p90_abs_err": 33.06188206672669,
+        "f1_delay_gt15": 0.0033326600686729956,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 23.420710535629745,
+        "rmse": 59.1294940828502,
+        "p90_abs_err": 45.47509579658509,
+        "f1_delay_gt15": 0.02414642553871247,
+        "n_flights": 574422
+      }
+    },
+    "catboost_rmse": {
+      "1": {
+        "mae": 26.979747185015018,
+        "rmse": 62.90998145467361,
+        "p90_abs_err": 50.07623084783554,
+        "f1_delay_gt15": 0.46078573933572264,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 20.145673315072184,
+        "rmse": 47.3198459378878,
+        "p90_abs_err": 36.32606668472292,
+        "f1_delay_gt15": 0.27638651685393256,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 22.648686779405143,
+        "rmse": 51.92292773676895,
+        "p90_abs_err": 41.3059118270874,
+        "f1_delay_gt15": 0.3732989558370421,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 28.245893738133947,
+        "rmse": 61.49127172825,
+        "p90_abs_err": 52.78415441513064,
+        "f1_delay_gt15": 0.4943598560279039,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 27.266443799295196,
+        "rmse": 60.62990679313266,
+        "p90_abs_err": 48.5345937728882,
+        "f1_delay_gt15": 0.46862375965799896,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 31.193399923211587,
+        "rmse": 67.3922352116606,
+        "p90_abs_err": 59.04399394989014,
+        "f1_delay_gt15": 0.5420078233502796,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 26.59056714122973,
+        "rmse": 59.318055229218764,
+        "p90_abs_err": 48.28588638305666,
+        "f1_delay_gt15": 0.4688934279341506,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 19.108203458030015,
+        "rmse": 44.5470828406027,
+        "p90_abs_err": 33.89373540878296,
+        "f1_delay_gt15": 0.2547284734243765,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 17.838945422560542,
+        "rmse": 41.19415679246955,
+        "p90_abs_err": 31.054584646224967,
+        "f1_delay_gt15": 0.17015250766613352,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 19.32830283636221,
+        "rmse": 42.832289227776094,
+        "p90_abs_err": 34.186579895019534,
+        "f1_delay_gt15": 0.2687174204548482,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 24.948513165593468,
+        "rmse": 56.22577628285911,
+        "p90_abs_err": 44.956116771698,
+        "f1_delay_gt15": 0.4107942493518737,
+        "n_flights": 574422
+      }
+    },
+    "constant_median": {
+      "1": {
+        "mae": 27.503203901880987,
+        "rmse": 68.04054239109433,
+        "p90_abs_err": 57.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 20.32038360226502,
+        "rmse": 49.21716940931343,
+        "p90_abs_err": 37.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 21.91317097712776,
+        "rmse": 55.02767006361124,
+        "p90_abs_err": 43.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 28.424503980513006,
+        "rmse": 67.61567364017533,
+        "p90_abs_err": 67.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 26.62377738678944,
+        "rmse": 65.14820844198118,
+        "p90_abs_err": 60.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 31.891562314741524,
+        "rmse": 74.81488853955514,
+        "p90_abs_err": 78.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 25.852143367588297,
+        "rmse": 63.77279410398704,
+        "p90_abs_err": 58.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 18.543276595223215,
+        "rmse": 45.969991409832105,
+        "p90_abs_err": 34.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 17.358440801093007,
+        "rmse": 42.1107667150734,
+        "p90_abs_err": 30.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 18.915264016588583,
+        "rmse": 44.58892607425467,
+        "p90_abs_err": 34.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 24.16003739411095,
+        "rmse": 59.96636458232007,
+        "p90_abs_err": 48.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 574422
+      }
+    },
+    "constant_mean": {
+      "1": {
+        "mae": 29.947433732983953,
+        "rmse": 66.37506952422474,
+        "p90_abs_err": 49.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 517494
+      },
+      "2": {
+        "mae": 24.887020102780568,
+        "rmse": 49.31758668631735,
+        "p90_abs_err": 39.92240905761719,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 507192
+      },
+      "4": {
+        "mae": 25.514665853760327,
+        "rmse": 54.05856656823221,
+        "p90_abs_err": 39.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 568462
+      },
+      "5": {
+        "mae": 30.143245299436156,
+        "rmse": 65.26241977302185,
+        "p90_abs_err": 55.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 590753
+      },
+      "6": {
+        "mae": 28.749341641831883,
+        "rmse": 63.13890933154475,
+        "p90_abs_err": 48.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 591663
+      },
+      "7": {
+        "mae": 32.954124698685725,
+        "rmse": 72.03253965504193,
+        "p90_abs_err": 66.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 603886
+      },
+      "8": {
+        "mae": 28.567276458035295,
+        "rmse": 61.96067900826104,
+        "p90_abs_err": 47.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 596118
+      },
+      "9": {
+        "mae": 23.226132418071597,
+        "rmse": 45.976254890034795,
+        "p90_abs_err": 35.92240905761719,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 571221
+      },
+      "10": {
+        "mae": 22.786783554014605,
+        "rmse": 42.764038123066506,
+        "p90_abs_err": 34.92240905761719,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 600180
+      },
+      "11": {
+        "mae": 24.007524394951595,
+        "rmse": 44.95265774174842,
+        "p90_abs_err": 37.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 563279
+      },
+      "12": {
+        "mae": 27.381119437019663,
+        "rmse": 58.764272884051444,
+        "p90_abs_err": 42.92240905761719,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 574422
+      }
+    }
+  },
+  "crowdstrike": {
+    "dl_flights": 9413,
+    "other_flights": 81643,
+    "dl_mean_delay": 120.80070495605469,
+    "other_mean_delay": 32.01034927368164,
+    "dl_peak_metrics": {
+      "full": {
+        "mae": 92.47472472653358,
+        "rmse": 151.68128954321514,
+        "p90_abs_err": 218.36718750000017,
+        "f1_delay_gt15": 0.7937754723971842,
+        "n_flights": 9413
+      },
+      "airport_only": {
+        "mae": 93.76205556106203,
+        "rmse": 153.82498786788366,
+        "p90_abs_err": 224.46875000000017,
+        "f1_delay_gt15": 0.7904326310264678,
+        "n_flights": 9413
+      },
+      "airline_only": {
+        "mae": 92.08449978748898,
+        "rmse": 149.88925116649654,
+        "p90_abs_err": 214.71406250000018,
+        "f1_delay_gt15": 0.8185536989530611,
+        "n_flights": 9413
+      },
+      "flat_cell": {
+        "mae": 93.30203962969398,
+        "rmse": 152.18953110239556,
+        "p90_abs_err": 219.02500000000038,
+        "f1_delay_gt15": 0.7955956251847472,
+        "n_flights": 9413
+      },
+      "rewired_graph": {
+        "mae": 94.21756438475467,
+        "rmse": 153.06615753173227,
+        "p90_abs_err": 221.41250000000022,
+        "f1_delay_gt15": 0.7819401522574809,
+        "n_flights": 9413
+      },
+      "no_graph": {
+        "mae": 95.05915852255615,
+        "rmse": 155.12951874252414,
+        "p90_abs_err": 227.7187500000001,
+        "f1_delay_gt15": 0.790001474708745,
+        "n_flights": 9413
+      },
+      "stpn_airport": {
+        "mae": 111.00720420603568,
+        "rmse": 173.84411696853144,
+        "p90_abs_err": 264.305859375,
+        "f1_delay_gt15": 0.5686931546194351,
+        "n_flights": 9413
+      },
+      "mlp": {
+        "mae": 97.70505284518399,
+        "rmse": 158.66936645204385,
+        "p90_abs_err": 238.4968750000004,
+        "f1_delay_gt15": 0.756294684488654,
+        "n_flights": 9413
+      },
+      "catboost_mae": {
+        "mae": 120.52467047703152,
+        "rmse": 183.750535392954,
+        "p90_abs_err": 283.4794710159302,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 9413
+      },
+      "catboost_rmse": {
+        "mae": 93.46333512473204,
+        "rmse": 151.43762029686408,
+        "p90_abs_err": 219.82447509765632,
+        "f1_delay_gt15": 0.8449239067617029,
+        "n_flights": 9413
+      },
+      "constant_median": {
+        "mae": 127.86210559864018,
+        "rmse": 189.9710014941494,
+        "p90_abs_err": 292.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 9413
+      },
+      "constant_mean": {
+        "mae": 119.46726852282447,
+        "rmse": 182.29489956810764,
+        "p90_abs_err": 280.0775909423828,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 9413
+      }
+    },
+    "other_peak_metrics": {
+      "full": {
+        "mae": 36.487087007891375,
+        "rmse": 82.62379352413315,
+        "p90_abs_err": 84.36015625,
+        "f1_delay_gt15": 0.5876591576885406,
+        "n_flights": 81643
+      },
+      "airport_only": {
+        "mae": 36.81383368303817,
+        "rmse": 82.96858998888995,
+        "p90_abs_err": 83.96562500000005,
+        "f1_delay_gt15": 0.5888170276836738,
+        "n_flights": 81643
+      },
+      "airline_only": {
+        "mae": 36.527735813538676,
+        "rmse": 83.21178745741229,
+        "p90_abs_err": 85.90156250000001,
+        "f1_delay_gt15": 0.5615614507619082,
+        "n_flights": 81643
+      },
+      "flat_cell": {
+        "mae": 36.82661003677226,
+        "rmse": 82.85884562190016,
+        "p90_abs_err": 85.46875,
+        "f1_delay_gt15": 0.5824212041839407,
+        "n_flights": 81643
+      },
+      "rewired_graph": {
+        "mae": 36.565141780061076,
+        "rmse": 83.02409673338354,
+        "p90_abs_err": 85.569921875,
+        "f1_delay_gt15": 0.5741809797858841,
+        "n_flights": 81643
+      },
+      "no_graph": {
+        "mae": 36.826636607463286,
+        "rmse": 83.90255957944584,
+        "p90_abs_err": 87.20156250000002,
+        "f1_delay_gt15": 0.5446845354615268,
+        "n_flights": 81643
+      },
+      "stpn_airport": {
+        "mae": 40.01080229835972,
+        "rmse": 84.88399480049277,
+        "p90_abs_err": 91.0,
+        "f1_delay_gt15": 0.5818060115385841,
+        "n_flights": 81643
+      },
+      "mlp": {
+        "mae": 37.59831282132479,
+        "rmse": 84.29933939705336,
+        "p90_abs_err": 88.390625,
+        "f1_delay_gt15": 0.5553510480513214,
+        "n_flights": 81643
+      },
+      "catboost_mae": {
+        "mae": 40.538586976308636,
+        "rmse": 90.39607869685547,
+        "p90_abs_err": 105.91534099578861,
+        "f1_delay_gt15": 0.05841156310534942,
+        "n_flights": 81643
+      },
+      "catboost_rmse": {
+        "mae": 40.87593299374989,
+        "rmse": 81.75754665624392,
+        "p90_abs_err": 82.00368204116823,
+        "f1_delay_gt15": 0.6273145027878194,
+        "n_flights": 81643
+      },
+      "constant_median": {
+        "mae": 43.44031943951104,
+        "rmse": 93.7394894140392,
+        "p90_abs_err": 116.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 81643
+      },
+      "constant_mean": {
+        "mae": 41.929729764208595,
+        "rmse": 89.70357100297439,
+        "p90_abs_err": 104.07759094238281,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 81643
+      }
+    },
+    "dl_peak_g_apt": 0.2490638643503189,
+    "dl_peak_g_air": 0.41504496335983276,
+    "other_peak_g_apt": 0.2534808814525604,
+    "other_peak_g_air": 0.30531755089759827,
+    "daily_series": {
+      "dates": [
+        "2024-07-16",
+        "2024-07-17",
+        "2024-07-18",
+        "2024-07-19",
+        "2024-07-20",
+        "2024-07-21",
+        "2024-07-22",
+        "2024-07-23",
+        "2024-07-24",
+        "2024-07-25",
+        "2024-07-26"
+      ],
+      "dl_delay": [
+        9.199058532714844,
+        17.202030181884766,
+        25.63697052001953,
+        169.8879852294922,
+        130.87069702148438,
+        154.1800537109375,
+        107.50670623779297,
+        66.2369613647461,
+        21.64099884033203,
+        6.210509777069092,
+        4.36979341506958
+      ],
+      "other_delay": [
+        21.006427764892578,
+        26.437236785888672,
+        28.420135498046875,
+        54.76295471191406,
+        24.005535125732422,
+        24.492429733276367,
+        33.86758041381836,
+        23.30280876159668,
+        20.798784255981445,
+        13.986166000366211,
+        11.394449234008789
+      ],
+      "dl_g_air": [
+        0.24615372717380524,
+        0.252899169921875,
+        0.2552019953727722,
+        0.4823761582374573,
+        0.44206857681274414,
+        0.44950130581855774,
+        0.4036092460155487,
+        0.334535151720047,
+        0.2514990568161011,
+        0.24483531713485718,
+        0.24830392003059387
+      ],
+      "other_g_air": [
+        0.28412824869155884,
+        0.2911059260368347,
+        0.29493448138237,
+        0.35620367527008057,
+        0.29078370332717896,
+        0.2942206859588623,
+        0.29912251234054565,
+        0.28769946098327637,
+        0.2821276783943176,
+        0.2782588005065918,
+        0.2744012773036957
+      ],
+      "dl_g_apt": [
+        0.2706459164619446,
+        0.290105938911438,
+        0.2718501687049866,
+        0.25673621892929077,
+        0.2360323667526245,
+        0.2509491443634033,
+        0.2525802552700043,
+        0.24728477001190186,
+        0.2650150656700134,
+        0.2746560275554657,
+        0.27937793731689453
+      ],
+      "other_g_apt": [
+        0.27074506878852844,
+        0.28196072578430176,
+        0.26963505148887634,
+        0.24381239712238312,
+        0.2427753061056137,
+        0.25878241658210754,
+        0.26406893134117126,
+        0.25609472393989563,
+        0.2688293159008026,
+        0.2723292112350464,
+        0.2684819996356964
+      ]
+    }
+  },
+  "storm": {
+    "airport": "DFW",
+    "date_ymd": 20241224,
+    "date_str": "2024-12-24",
+    "flights": 463,
+    "num_carriers": 8,
+    "mean_delay": 242.20950317382812,
+    "storm_metrics": {
+      "full": {
+        "mae": 187.0485884664383,
+        "rmse": 312.8035920039848,
+        "p90_abs_err": 475.475,
+        "f1_delay_gt15": 0.8759894459102903,
+        "n_flights": 463
+      },
+      "airport_only": {
+        "mae": 190.0046063746541,
+        "rmse": 317.35205573260333,
+        "p90_abs_err": 479.07500000000005,
+        "f1_delay_gt15": 0.8421052631578947,
+        "n_flights": 463
+      },
+      "airline_only": {
+        "mae": 188.8064782161177,
+        "rmse": 314.941346908205,
+        "p90_abs_err": 466.71250000000003,
+        "f1_delay_gt15": 0.8701472556894244,
+        "n_flights": 463
+      },
+      "flat_cell": {
+        "mae": 185.30050210973357,
+        "rmse": 312.0991101421643,
+        "p90_abs_err": 471.5750000000001,
+        "f1_delay_gt15": 0.9083969465648855,
+        "n_flights": 463
+      },
+      "rewired_graph": {
+        "mae": 184.65586442720812,
+        "rmse": 311.23064425400696,
+        "p90_abs_err": 456.01250000000005,
+        "f1_delay_gt15": 0.8969072164948454,
+        "n_flights": 463
+      },
+      "no_graph": {
+        "mae": 186.82070094617345,
+        "rmse": 312.6907474875545,
+        "p90_abs_err": 473.37500000000006,
+        "f1_delay_gt15": 0.8590971272229823,
+        "n_flights": 463
+      },
+      "stpn_airport": {
+        "mae": 203.82954304573602,
+        "rmse": 334.1320429751465,
+        "p90_abs_err": 548.19296875,
+        "f1_delay_gt15": 0.7115987460815048,
+        "n_flights": 463
+      },
+      "mlp": {
+        "mae": 193.36635515447827,
+        "rmse": 320.187828488004,
+        "p90_abs_err": 483.07500000000005,
+        "f1_delay_gt15": 0.8215297450424929,
+        "n_flights": 463
+      },
+      "catboost_mae": {
+        "mae": 240.91240925314085,
+        "rmse": 368.425270384943,
+        "p90_abs_err": 570.4317233324051,
+        "f1_delay_gt15": 0.02,
+        "n_flights": 463
+      },
+      "catboost_rmse": {
+        "mae": 179.50097699357966,
+        "rmse": 305.8058994791214,
+        "p90_abs_err": 480.2660079956057,
+        "f1_delay_gt15": 0.9188514357053683,
+        "n_flights": 463
+      },
+      "constant_median": {
+        "mae": 248.4535637149028,
+        "rmse": 375.83804126423803,
+        "p90_abs_err": 581.0,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 463
+      },
+      "constant_mean": {
+        "mae": 238.66491392724714,
+        "rmse": 368.10557107705824,
+        "p90_abs_err": 569.0775909423828,
+        "f1_delay_gt15": 0.0,
+        "n_flights": 463
+      }
+    },
+    "storm_g_apt": 0.3948737382888794,
+    "storm_g_air": 0.4186604917049408,
+    "normal_g_apt": 0.2661394774913788,
+    "normal_g_air": 0.27491295337677
+  },
+  "design": {
+    "multiseed": {
+      "full": {
+        "n_seeds": 3,
+        "mae_mean": 21.752098750414405,
+        "mae_std": 0.007459212864200604,
+        "rmse_mean": 55.457181373198274,
+        "rmse_std": 0.05021701534419921
+      },
+      "flat_cell": {
+        "n_seeds": 3,
+        "mae_mean": 21.872774292644547,
+        "mae_std": 0.005133189228374381,
+        "rmse_mean": 55.71826763929034,
+        "rmse_std": 0.005763758774912153
+      },
+      "rewired_graph": {
+        "n_seeds": 3,
+        "mae_mean": 21.841081043655848,
+        "mae_std": 0.00733802632145989,
+        "rmse_mean": 55.629265112196585,
+        "rmse_std": 0.024007419555925176
+      },
+      "no_graph": {
+        "n_seeds": 3,
+        "mae_mean": 22.107917771530406,
+        "mae_std": 0.0042615670225137,
+        "rmse_mean": 56.07682647435914,
+        "rmse_std": 0.06965367023614037
+      },
+      "airport_only": {
+        "n_seeds": 3,
+        "mae_mean": 21.792852935720465,
+        "mae_std": 0.013180307224351814,
+        "rmse_mean": 55.537544101030164,
+        "rmse_std": 0.02650437792550068
+      },
+      "airline_only": {
+        "n_seeds": 3,
+        "mae_mean": 21.987036758104114,
+        "mae_std": 0.008029847782439732,
+        "rmse_mean": 55.87943779506162,
+        "rmse_std": 0.020990156918598457
+      },
+      "full_no_mask": {
+        "n_seeds": 1,
+        "mae_mean": 21.73876630027992,
+        "mae_std": 0.0,
+        "rmse_mean": 55.416741847797034,
+        "rmse_std": 0.0
+      }
+    },
+    "loss_ablation": {
+      "full": {
+        "mae": 21.750112600408677,
+        "rmse": 55.41143020181193,
+        "p90_abs_err": 42.815527343750546,
+        "f1_delay_gt15": 0.32965525832708503,
+        "n_flights": 6284670
+      },
+      "full_l1": {
+        "mae": 21.71189920871441,
+        "rmse": 55.611958762483304,
+        "p90_abs_err": 43.40234375,
+        "f1_delay_gt15": 0.320324808463346,
+        "n_flights": 6284670
+      },
+      "full_mse": {
+        "mae": 23.11630496434074,
+        "rmse": 54.697665692472775,
+        "p90_abs_err": 42.9375,
+        "f1_delay_gt15": 0.424757827221042,
+        "n_flights": 6284670
+      },
+      "catboost_mae": {
+        "mae": 22.910157239099263,
+        "rmse": 57.95240234223003,
+        "p90_abs_err": 45.60578546524049,
+        "f1_delay_gt15": 0.015855728507395823,
+        "n_flights": 6284670
+      },
+      "catboost_rmse": {
+        "mae": 24.090612919721558,
+        "rmse": 54.935523819763425,
+        "p90_abs_err": 43.94359503984455,
+        "f1_delay_gt15": 0.428955304815734,
+        "n_flights": 6284670
+      }
+    },
+    "temporal_resolution": {
+      "60m": {
+        "airline_only_seed1024": {
+          "mae": 21.98934802789374,
+          "rmse": 55.876271151124314,
+          "p90_abs_err": 43.375,
+          "f1_delay_gt15": 0.29410128975211147,
+          "n_flights": 6284670
+        },
+        "airline_only_seed2025": {
+          "mae": 21.99365749636,
+          "rmse": 55.90183135398467,
+          "p90_abs_err": 43.28125,
+          "f1_delay_gt15": 0.2966799137671531,
+          "n_flights": 6284670
+        },
+        "airline_only": {
+          "mae": 21.978104750058613,
+          "rmse": 55.860210880075876,
+          "p90_abs_err": 43.5,
+          "f1_delay_gt15": 0.2962988665278742,
+          "n_flights": 6284670
+        },
+        "airport_only_seed1024": {
+          "mae": 21.79027996207616,
+          "rmse": 55.50738903470759,
+          "p90_abs_err": 42.8046875,
+          "f1_delay_gt15": 0.32336809441750014,
+          "n_flights": 6284670
+        },
+        "airport_only_seed2025": {
+          "mae": 21.80713000965397,
+          "rmse": 55.5571477838276,
+          "p90_abs_err": 42.8671875,
+          "f1_delay_gt15": 0.32237627094142973,
+          "n_flights": 6284670
+        },
+        "airport_only": {
+          "mae": 21.78114883543127,
+          "rmse": 55.54809548455529,
+          "p90_abs_err": 43.140625,
+          "f1_delay_gt15": 0.3225751785026516,
+          "n_flights": 6284670
+        },
+        "catboost_mae": {
+          "mae": 22.910157239099263,
+          "rmse": 57.95240234223003,
+          "p90_abs_err": 45.60578546524049,
+          "f1_delay_gt15": 0.015855728507395823,
+          "n_flights": 6284670
+        },
+        "catboost_rmse": {
+          "mae": 24.090612919721558,
+          "rmse": 54.935523819763425,
+          "p90_abs_err": 43.94359503984455,
+          "f1_delay_gt15": 0.428955304815734,
+          "n_flights": 6284670
+        },
+        "constant_mean": {
+          "mae": 27.1400164821231,
+          "rmse": 57.66537702223813,
+          "p90_abs_err": 42.92240905761719,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 6284670
+        },
+        "constant_median": {
+          "mae": 23.828295041744436,
+          "rmse": 58.92201248935148,
+          "p90_abs_err": 48.0,
+          "f1_delay_gt15": 0.0,
+          "n_flights": 6284670
+        },
+        "flat_cell_seed1024": {
+          "mae": 21.878410905113334,
+          "rmse": 55.71206200190075,
+          "p90_abs_err": 43.125,
+          "f1_delay_gt15": 0.3051540292978126,
+          "n_flights": 6284670
+        },
+        "flat_cell_seed2025": {
+          "mae": 21.868368195000105,
+          "rmse": 55.71928756008628,
+          "p90_abs_err": 43.6171875,
+          "f1_delay_gt15": 0.3065858075414869,
+          "n_flights": 6284670
+        },
+        "flat_cell": {
+          "mae": 21.871543777820193,
+          "rmse": 55.72345335588399,
+          "p90_abs_err": 43.28125,
+          "f1_delay_gt15": 0.30378869874731007,
+          "n_flights": 6284670
+        },
+        "full_l1": {
+          "mae": 21.71189920871441,
+          "rmse": 55.611958762483304,
+          "p90_abs_err": 43.40234375,
+          "f1_delay_gt15": 0.320324808463346,
+          "n_flights": 6284670
+        },
+        "full_mse": {
+          "mae": 23.11630496434074,
+          "rmse": 54.697665692472775,
+          "p90_abs_err": 42.9375,
+          "f1_delay_gt15": 0.424757827221042,
+          "n_flights": 6284670
+        },
+        "full_no_mask": {
+          "mae": 21.73876630027992,
+          "rmse": 55.416741847797034,
+          "p90_abs_err": 42.9150390625,
+          "f1_delay_gt15": 0.3289620266282293,
+          "n_flights": 6284670
+        },
+        "full_seed1024": {
+          "mae": 21.76035001132488,
+          "rmse": 55.449204546219775,
+          "p90_abs_err": 42.661230468750546,
+          "f1_delay_gt15": 0.32564028797420025,
+          "n_flights": 6284670
+        },
+        "full_seed2025": {
+          "mae": 21.745833639509648,
+          "rmse": 55.51090937156311,
+          "p90_abs_err": 42.8125,
+          "f1_delay_gt15": 0.3209212864260765,
+          "n_flights": 6284670
+        },
+        "full": {
+          "mae": 21.750112600408677,
+          "rmse": 55.41143020181193,
+          "p90_abs_err": 42.815527343750546,
+          "f1_delay_gt15": 0.32965525832708503,
+          "n_flights": 6284670
+        },
+        "mlp": {
+          "mae": 22.358680745557237,
+          "rmse": 56.396764756336474,
+          "p90_abs_err": 44.078125,
+          "f1_delay_gt15": 0.2674858744284867,
+          "n_flights": 6284670
+        },
+        "no_graph_seed1024": {
+          "mae": 22.10720779817305,
+          "rmse": 56.14205606136051,
+          "p90_abs_err": 43.59375,
+          "f1_delay_gt15": 0.2786426339011754,
+          "n_flights": 6284670
+        },
+        "no_graph_seed2025": {
+          "mae": 22.112489736613252,
+          "rmse": 56.084960417183474,
+          "p90_abs_err": 43.390625,
+          "f1_delay_gt15": 0.28266583777076343,
+          "n_flights": 6284670
+        },
+        "no_graph": {
+          "mae": 22.104055779804906,
+          "rmse": 56.00346294453341,
+          "p90_abs_err": 43.625,
+          "f1_delay_gt15": 0.2906343169126987,
+          "n_flights": 6284670
+        },
+        "rewired_graph_seed1024": {
+          "mae": 21.849472717452354,
+          "rmse": 55.61076798072163,
+          "p90_abs_err": 42.84375,
+          "f1_delay_gt15": 0.314182646531498,
+          "n_flights": 6284670
+        },
+        "rewired_graph_seed2025": {
+          "mae": 21.835869584552146,
+          "rmse": 55.656395184837365,
+          "p90_abs_err": 42.90625,
+          "f1_delay_gt15": 0.31032729303883255,
+          "n_flights": 6284670
+        },
+        "rewired_graph": {
+          "mae": 21.83790082896304,
+          "rmse": 55.62063217103075,
+          "p90_abs_err": 43.14453125,
+          "f1_delay_gt15": 0.3134298440712632,
+          "n_flights": 6284670
+        },
+        "stpn_airport": {
+          "mae": 22.168590640879675,
+          "rmse": 56.15057527293426,
+          "p90_abs_err": 44.244140625,
+          "f1_delay_gt15": 0.287571189279732,
+          "n_flights": 6284670
+        }
+      },
+      "30m": {
+        "catboost_mae": {
+          "mae": 22.899529793520507,
+          "rmse": 57.93718901816013,
+          "p90_abs_err": 45.57049195170416,
+          "f1_delay_gt15": 0.015926176091660724,
+          "n_flights": 6284670
+        },
+        "flat_cell": {
+          "mae": 21.758677406649767,
+          "rmse": 55.58340898641282,
+          "p90_abs_err": 43.0390625,
+          "f1_delay_gt15": 0.3156191061380636,
+          "n_flights": 6284670
+        },
+        "full": {
+          "mae": 21.61311474158307,
+          "rmse": 55.32524325038587,
+          "p90_abs_err": 42.5625,
+          "f1_delay_gt15": 0.32760749343699214,
+          "n_flights": 6284670
+        },
+        "mlp": {
+          "mae": 22.28883287151136,
+          "rmse": 56.13119670834564,
+          "p90_abs_err": 44.0,
+          "f1_delay_gt15": 0.29217994144999077,
+          "n_flights": 6284670
+        },
+        "no_graph": {
+          "mae": 21.976415767586996,
+          "rmse": 55.9074915602548,
+          "p90_abs_err": 43.4130859375,
+          "f1_delay_gt15": 0.2931390956127946,
+          "n_flights": 6284670
+        }
+      }
+    },
+    "weather_ablation": {
+      "none": {
+        "full": {
+          "mae": 21.750112600408677,
+          "rmse": 55.41143020181193,
+          "p90_abs_err": 42.815527343750546,
+          "f1_delay_gt15": 0.32965525832708503,
+          "n_flights": 6284670
+        },
+        "catboost_mae": {
+          "mae": 22.910157239099263,
+          "rmse": 57.95240234223003,
+          "p90_abs_err": 45.60578546524049,
+          "f1_delay_gt15": 0.015855728507395823,
+          "n_flights": 6284670
+        }
+      },
+      "origin_only": {
+        "catboost_mae": {
+          "mae": 22.899979538795158,
+          "rmse": 57.94233974066333,
+          "p90_abs_err": 45.588545322418256,
+          "f1_delay_gt15": 0.01495456114114805,
+          "n_flights": 6284670
+        },
+        "full": {
+          "mae": 21.839088002616396,
+          "rmse": 55.62195698840471,
+          "p90_abs_err": 42.8203125,
+          "f1_delay_gt15": 0.3076356044504957,
+          "n_flights": 6284670
+        }
+      },
+      "all": {
+        "catboost_mae": {
+          "mae": 22.891975891794054,
+          "rmse": 57.930586866527825,
+          "p90_abs_err": 45.55933843851093,
+          "f1_delay_gt15": 0.012964409780042301,
+          "n_flights": 6284670
+        },
+        "full": {
+          "mae": 21.74847184531481,
+          "rmse": 55.503292998265174,
+          "p90_abs_err": 42.720703125,
+          "f1_delay_gt15": 0.31906438508529034,
+          "n_flights": 6284670
+        }
+      }
+    }
+  }
+}
