@@ -19,7 +19,7 @@ from flight_delay.models.baselines import (
 )
 from flight_delay.models.hierarchical_gnn import HierDualFlightNet
 from flight_delay.training.metrics import compute_regression_metrics
-from flight_delay.training.trainer import evaluate_model, train_neural_model
+from flight_delay.training.trainer import evaluate_model, train_neural_model, set_seed
 
 
 ALL_MODELS = [
@@ -107,6 +107,7 @@ def main() -> None:
         print(f"[catboost] val_MAE={val_metrics['mae']:.2f}m | test_MAE={test_metrics['mae']:.2f}m | test_RMSE={test_metrics['rmse']:.2f}m")
         return
 
+    set_seed(cfg.training.seed)
     if args.model in HierDualFlightNet.VALID_MODES:
         cfg.model.mode = args.model
         model = HierDualFlightNet(

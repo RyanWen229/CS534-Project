@@ -371,6 +371,7 @@ def build_split_tensors(
     return {
         "cell_bins": cell_bins,
         "flight_snap_idx": f_snap,
+        "flight_record_index": np.flatnonzero(eligible).astype(np.int64),
         "flight_carrier_id": f_car,
         "flight_origin_id": f_ori,
         "flight_dest_id": f_dst,

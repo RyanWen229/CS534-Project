@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checks": 48,
+  "train_rows": 98725,
+  "validation_rows": 65856,
+  "models": 8,
+  "source_hash_and_row_alignment": "passed"
+}

@@ -124,3 +124,16 @@ if __name__ == "__main__":
     test_strict_causal_no_future_leakage()
     test_dual_graphs_and_all_models()
     print("\nALL TESTS PASSED!")
+
+
+def test_record_index_preserves_target_identity() -> None:
+    """Row IDs must survive eligibility filtering for chronological bridge splits."""
+    cfg = ProjectConfig()
+    records = generate_synthetic_aeolus(2022, num_days=3, num_airports=4, num_carriers=2, flights_per_day=20, seed=99)
+    vocab = fit_entity_vocab(records, min_cell_flights=1)
+    records.arr_delay[0] = np.nan
+    tensors = build_split_tensors(records, vocab, cfg.data, is_train=False)
+    index = tensors['flight_record_index']
+    assert 0 not in index
+    assert len(np.unique(index)) == len(index)
+    assert np.array_equal(tensors['flight_target'], records.arr_delay[index])

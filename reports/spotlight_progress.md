@@ -1,4 +1,4 @@
-> 合并更新：远端新增了 `src/flight_delay/` 下的分层双图网络、训练流程与 Colab notebook。下文“尚未实现”描述的是本地一月基线阶段；现已有合入的实现，但尚未在本轮真实数据上验证。实际完成的实验成绩仍以一月基线报告为准。两套流程差异见 [merge_notes.md](merge_notes.md)。
+> 最新流程更新：合并后的网络已通过测试，并已在审计后的一月真实数据上完成八类模型的三轮/单种子流程验证。统一入口为 `scripts/run_workflow.py`，说明见 [workflow_zh.md](../docs/workflow_zh.md)，结果见 [workflow_january.md](workflow_january.md)。下文保留此前三种子滚动摘要实验的阶段记录；“尚未实现”属于当时状态，正式跨年测试仍未完成。
 
 # Spotlight 项目进度（2026-11-30）
 

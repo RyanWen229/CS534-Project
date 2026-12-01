@@ -1,0 +1,6 @@
+-r requirements-baselines.txt
+# Versions used for the merged CPU development workflow (Python 3.9).
+torch==2.8.0
+PyYAML==6.0.3
+pytest==8.4.2
+tqdm==4.70.1

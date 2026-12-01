@@ -1,0 +1,186 @@
+{
+  "kind": "Real January development workflow, not a held-out cross-year test",
+  "split_dates": {
+    "train": [
+      "2022-01-03",
+      "2022-01-09"
+    ],
+    "validation": [
+      "2022-01-10",
+      "2022-01-13"
+    ],
+    "test": null
+  },
+  "normalized_source_sha256": "418743ef55576ef6985e1037e395076c6c961b2949ee38c70c388afd77dfd47c",
+  "source_rows": 221434,
+  "train_rows": 98725,
+  "validation_rows": 65856,
+  "excluded_unknown_train": 0,
+  "excluded_unknown_validation": 0,
+  "graph": {
+    "airports": 309,
+    "carriers": 17,
+    "cells": 1595,
+    "airport_edges": 6442,
+    "flow_edges": 5930
+  },
+  "config": {
+    "data": {
+      "train_year": 2022,
+      "val_year": 2022,
+      "test_year": 2022,
+      "cutoff_minutes": 60,
+      "bin_minutes": 60,
+      "lookback_bins": 6,
+      "max_overdue_minutes": 360.0,
+      "use_weather": false,
+      "min_cell_flights": 2,
+      "train_target_clip": null
+    },
+    "graph": {
+      "airport_top_k_routes": 15,
+      "airport_geo_radius_km": 400.0,
+      "airport_geo_sigma_km": 250.0,
+      "airline_top_k_flows": 12
+    },
+    "model": {
+      "mode": "full",
+      "hidden_dim": 16,
+      "num_heads": 2,
+      "temporal_encoder": "gru",
+      "gnn_layers": 1,
+      "dropout": 0.1,
+      "emb_dim_carrier": 16,
+      "emb_dim_airport": 24
+    },
+    "training": {
+      "seed": 534,
+      "epochs": 3,
+      "snapshots_per_batch": 2,
+      "max_flights_per_batch": 4096,
+      "lr": 0.0015,
+      "weight_decay": 0.0001,
+      "loss": "mse",
+      "huber_delta": 15.0,
+      "use_amp": false,
+      "patience": 3,
+      "grad_clip": 2.0,
+      "num_workers": 2
+    }
+  },
+  "versions": {
+    "torch": "2.8.0",
+    "numpy": "1.26.4"
+  },
+  "caveats": [
+    "Single seed and short training; development MAE selects checkpoints",
+    "Same cutoff hour-bin inputs within this experiment; not identical to earlier exact-cutoff rolling features",
+    "History delay values clipped by merged preprocessor to [-60,360]; training targets remain unclipped",
+    "Source publication times and pre-2022 carryover unknown; cancellation handling unknown"
+  ],
+  "results": [
+    {
+      "model": "constant_median",
+      "mae": 18.188213678328474,
+      "rmse": 36.650985236148415,
+      "p90_abs_err": 32.0,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856
+    },
+    {
+      "model": "constant_mean",
+      "mae": 29.29689265131603,
+      "rmse": 41.72217996487947,
+      "p90_abs_err": 44.11008358001709,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856
+    },
+    {
+      "model": "full",
+      "mae": 22.52338252687662,
+      "rmse": 38.18994418844573,
+      "p90_abs_err": 37.19172978401184,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 4.814801083000001,
+      "best_epoch": 2,
+      "parameters": 27892
+    },
+    {
+      "model": "airport_only",
+      "mae": 22.527312588000957,
+      "rmse": 38.146830843728154,
+      "p90_abs_err": 36.41783165931702,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 3.5468810830000006,
+      "best_epoch": 1,
+      "parameters": 27892
+    },
+    {
+      "model": "airline_only",
+      "mae": 22.081988777879353,
+      "rmse": 37.95557800964969,
+      "p90_abs_err": 36.05525064468384,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 3.5051620829999983,
+      "best_epoch": 1,
+      "parameters": 27892
+    },
+    {
+      "model": "flat_cell",
+      "mae": 22.1509856296734,
+      "rmse": 37.98490651525313,
+      "p90_abs_err": 36.14188003540039,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 7.242745082999999,
+      "best_epoch": 1,
+      "parameters": 30372
+    },
+    {
+      "model": "no_graph",
+      "mae": 22.240288459532056,
+      "rmse": 38.02082631213361,
+      "p90_abs_err": 36.16780948638916,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 2.563302625000002,
+      "best_epoch": 1,
+      "parameters": 27892
+    },
+    {
+      "model": "stpn_airport",
+      "mae": 22.69359517133314,
+      "rmse": 38.212722752365195,
+      "p90_abs_err": 36.78520727157593,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 1.4414236659999986,
+      "best_epoch": 1,
+      "parameters": 14473
+    },
+    {
+      "model": "mlp",
+      "mae": 20.87496813638601,
+      "rmse": 37.47356466640395,
+      "p90_abs_err": 34.73529064655304,
+      "f1_delay_gt15": 0.0,
+      "n_flights": 65856,
+      "seconds": 0.49400495800000144,
+      "best_epoch": 1,
+      "parameters": 12777
+    },
+    {
+      "model": "catboost",
+      "mae": 22.287474328993845,
+      "rmse": 38.300787755568635,
+      "p90_abs_err": 39.63480187286431,
+      "f1_delay_gt15": 0.21907870874138557,
+      "n_flights": 65856,
+      "seconds": 5.8582551249999995,
+      "trees": 300
+    }
+  ]
+}

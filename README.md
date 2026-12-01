@@ -6,6 +6,10 @@ Predicting **arrival-delay minutes (`ARR_DELAY`) one hour before scheduled depar
 
 ---
 
+## 已验证的阶段流程
+
+运行 `.venv/bin/python -u scripts/run_workflow.py --epochs 3`，串联真实 UTC 数据、测试、训练与八类模型。详见 [完整流程说明](docs/workflow_zh.md)。这是单种子一月开发流程，正式跨年测试仍待完成。
+
 ## Core Idea & Addressing the Hierarchy Critique
 
 A flight's delay reflects both **local/regional airport conditions** and **airline-wide operational disruptions**. Rather than flattening `(carrier, airport)` cells into a single homogeneous GNN (which loses the explicit airport and airline hierarchy), `HierDualFlightNet` models three explicit levels coupled with two domain graphs:
@@ -120,4 +124,4 @@ python3 -m venv --system-site-packages .venv
 
 完整结果见 reports/baselines_january.md。CatBoost 与 one-hot MLP 均有五组匹配输入、三个随机种子；验证集用于早停，是开发结果。模型与逐航班预测保存在 data/processed/baselines/。
 
-The hierarchical GNN implementation above and the January pilot are separate pipelines. GNN real-data results have not been verified in this merge. Their time alignment, binning, loss, and clipping settings must be reconciled before comparing scores. See [merge notes](reports/merge_notes.md).
+The hierarchical GNN implementation above and the January pilot are separate pipelines. The merged GNN has now passed tests and a three-epoch real January development run; see [workflow results](reports/workflow_january.md). Their time alignment, binning, loss, and clipping settings must be reconciled before comparing scores. See [merge notes](reports/merge_notes.md).
