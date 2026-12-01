@@ -137,3 +137,55 @@ def test_record_index_preserves_target_identity() -> None:
     assert 0 not in index
     assert len(np.unique(index)) == len(index)
     assert np.array_equal(tensors['flight_target'], records.arr_delay[index])
+
+
+def test_activity_masking_and_gates_and_rewired_control() -> None:
+    """Verify activity-masked pooling zeroes inactive cells, gates are in [0,1], and rewiring preserves degrees."""
+    from flight_delay.data.graph_builder import rewire_directed_edges_degree_preserving
+    from flight_delay.models.hierarchical_gnn import HierarchicalBottomUpPool
+
+    # 1) Activity-masked pooling: completely inactive parent must yield exact zeros (no NaN)
+    pool = HierarchicalBottomUpPool(hidden_dim=8)
+    z = torch.randn(2, 4, 8)
+    parent_ids = torch.tensor([0, 0, 1, 1], dtype=torch.long)
+    log_vol = torch.tensor([5.0, 4.0, 3.0, 2.0])
+    # Parent 0 has only cell 0 active; Parent 1 has NO active cells
+    active = torch.tensor([[True, False, False, False], [True, True, False, False]])
+    s_parent, loo = pool(z, parent_ids, log_vol, num_parents=2, return_leave_one_out=True, active_mask=active)
+    assert torch.isfinite(s_parent).all() and torch.isfinite(loo).all()
+    assert torch.allclose(s_parent[:, 1, :], torch.zeros(2, 8))
+    # For batch 0, cell 0 has no active peers -> LOO must be zero
+    assert torch.allclose(loo[0, 0, :], torch.zeros(8))
+
+    # 2) Degree-preserving rewiring must preserve exact in- and out-degrees
+    cfg = ProjectConfig()
+    cfg.data.min_cell_flights = 2
+    rec = generate_synthetic_aeolus(2022, num_days=4, num_airports=10, num_carriers=3, flights_per_day=120, seed=21)
+    vocab = fit_entity_vocab(rec, min_cell_flights=2)
+    graphs = build_dual_graphs(rec, vocab, cfg.graph)
+    rw_ei, rw_ea = rewire_directed_edges_degree_preserving(
+        graphs.apt_edge_index, graphs.apt_edge_attr, graphs.num_airports, seed=77
+    )
+    assert rw_ei.shape == graphs.apt_edge_index.shape
+    assert rw_ea.shape == graphs.apt_edge_attr.shape
+    orig_out = np.bincount(graphs.apt_edge_index[0], minlength=graphs.num_airports)
+    orig_in = np.bincount(graphs.apt_edge_index[1], minlength=graphs.num_airports)
+    rw_out = np.bincount(rw_ei[0], minlength=graphs.num_airports)
+    rw_in = np.bincount(rw_ei[1], minlength=graphs.num_airports)
+    assert np.array_equal(orig_out, rw_out) and np.array_equal(orig_in, rw_in)
+    assert not np.any(rw_ei[0] == rw_ei[1])
+
+    # 3) Gate extraction returns bounded [0,1] gates on valid cells
+    tr_ds = SnapshotFlightDataset(build_split_tensors(rec, vocab, cfg.data, is_train=True), cfg.data.lookback_bins)
+    batch = next(tr_ds.iter_batches(snapshots_per_batch=4, shuffle=False))
+    cfg.model.mode = "full"
+    cfg.model.hidden_dim = 16
+    cfg.model.num_heads = 2
+    model = HierDualFlightNet(graphs, tr_ds.num_cell_features, tr_ds.num_flight_features, cfg.model)
+    pred, gates = model(batch, return_gates=True)
+    assert pred.shape == batch["target"].shape
+    for k in ("orig_g_apt", "orig_g_air", "dest_g_apt", "dest_g_air"):
+        v = gates[k]
+        finite = v[torch.isfinite(v)]
+        assert len(finite) > 0
+        assert (finite >= 0.0).all() and (finite <= 1.0).all()

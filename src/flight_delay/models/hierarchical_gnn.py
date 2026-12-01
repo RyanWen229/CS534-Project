@@ -27,7 +27,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from flight_delay.config import ModelConfig
-from flight_delay.data.graph_builder import DualGraphBundle
+from flight_delay.data.graph_builder import DualGraphBundle, rewire_directed_edges_degree_preserving
 from flight_delay.models.temporal_encoder import SharedTemporalEncoder
 
 
@@ -126,11 +126,12 @@ class HierarchicalBottomUpPool(nn.Module):
 
     def forward(
         self,
-        z: torch.Tensor,              # (B, V, d)
-        parent_ids: torch.Tensor,     # (V,) in [0, P)
-        cell_log_vol: torch.Tensor,   # (V,)
+        z: torch.Tensor,                      # (B, V, d)
+        parent_ids: torch.Tensor,             # (V,) in [0, P)
+        cell_log_vol: torch.Tensor,           # (V,)
         num_parents: int,
         return_leave_one_out: bool = False,
+        active_mask: Optional[torch.Tensor] = None,  # (B, V) bool
     ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
         B, V, d = z.shape
         # Raw attention logits per cell
@@ -140,17 +141,27 @@ class HierarchicalBottomUpPool(nn.Module):
         # Segment softmax over cells sharing the same parent_id
         idx = parent_ids.view(1, V).expand(B, V)
         logits_f32 = logits.float()
+        if active_mask is not None:
+            active_f = active_mask.float()
+            logits_f32 = logits_f32.masked_fill(~active_mask, -1e4)
+        else:
+            active_f = None
+
         max_p = torch.full((B, num_parents), -1e9, device=z.device, dtype=torch.float32)
         max_p.scatter_reduce_(1, idx, logits_f32, reduce="amax", include_self=True)
-        w_unnorm = torch.exp(logits_f32 - max_p.gather(1, idx))
+        w_unnorm = torch.exp((logits_f32 - max_p.gather(1, idx)).clamp(-30.0, 0.0))
+        if active_f is not None:
+            w_unnorm = w_unnorm * active_f
+
         sum_w = torch.zeros((B, num_parents), device=z.device, dtype=torch.float32)
         sum_w.scatter_add_(1, idx, w_unnorm)
 
-        # Parent supernode state: s_p = sum_{v in p} w_v z_v / sum_{v in p} w_v
-        wz = (w_unnorm.unsqueeze(-1) * z.float())  # (B, V, d)
+        # Parent supernode state: s_p = sum_{v in p} w_v z_v / sum_{v in p} w_v (0 if no active cells)
+        wz = w_unnorm.unsqueeze(-1) * z.float()  # (B, V, d)
         sum_wz = torch.zeros((B, num_parents, d), device=z.device, dtype=torch.float32)
         sum_wz.scatter_add_(1, idx.unsqueeze(-1).expand(B, V, d), wz)
-        parent_state = (sum_wz / sum_w.unsqueeze(-1).clamp_min(1e-9)).to(z.dtype)
+        has_active_parent = (sum_w > 1e-6).unsqueeze(-1).to(z.dtype)
+        parent_state = (sum_wz / sum_w.unsqueeze(-1).clamp_min(1e-6)).to(z.dtype) * has_active_parent
 
         if not return_leave_one_out:
             return parent_state, None
@@ -168,7 +179,7 @@ class HierarchicalBottomUpPool(nn.Module):
 class HierDualFlightNet(nn.Module):
     """3-Level Hierarchical Dual-Graph Spatio-Temporal Network for Flight-Delay Prediction."""
 
-    VALID_MODES = ("full", "airport_only", "airline_only", "flat_cell", "no_graph")
+    VALID_MODES = ("full", "airport_only", "airline_only", "flat_cell", "no_graph", "rewired_graph")
 
     def __init__(
         self,
@@ -186,12 +197,26 @@ class HierDualFlightNet(nn.Module):
         self.num_carriers = graph.num_carriers
         self.num_airports = graph.num_airports
         self.num_cells = graph.num_cells
+        self.use_activity_mask = bool(getattr(cfg, "use_activity_mask", True))
+
+        # Optionally rewire graphs preserving exact in/out degrees for topology control
+        if self.mode == "rewired_graph":
+            rewire_seed = int(getattr(cfg, "rewire_seed", 12345))
+            apt_ei, apt_ea = rewire_directed_edges_degree_preserving(
+                graph.apt_edge_index, graph.apt_edge_attr, graph.num_airports, seed=rewire_seed
+            )
+            flow_ei, flow_ea = rewire_directed_edges_degree_preserving(
+                graph.flow_edge_index, graph.flow_edge_attr, graph.num_cells, seed=rewire_seed + 1
+            )
+        else:
+            apt_ei, apt_ea = graph.apt_edge_index, graph.apt_edge_attr
+            flow_ei, flow_ea = graph.flow_edge_index, graph.flow_edge_attr
 
         # Register frozen graphs & hierarchy incidence maps as non-trainable buffers
-        self.register_buffer("apt_edge_index", torch.from_numpy(graph.apt_edge_index))
-        self.register_buffer("apt_edge_attr", torch.from_numpy(graph.apt_edge_attr))
-        self.register_buffer("flow_edge_index", torch.from_numpy(graph.flow_edge_index))
-        self.register_buffer("flow_edge_attr", torch.from_numpy(graph.flow_edge_attr))
+        self.register_buffer("apt_edge_index", torch.from_numpy(apt_ei))
+        self.register_buffer("apt_edge_attr", torch.from_numpy(apt_ea))
+        self.register_buffer("flow_edge_index", torch.from_numpy(flow_ei))
+        self.register_buffer("flow_edge_attr", torch.from_numpy(flow_ea))
         self.register_buffer("cell_carrier_ids", torch.from_numpy(graph.cell_carrier_ids))
         self.register_buffer("cell_airport_ids", torch.from_numpy(graph.cell_airport_ids))
         self.register_buffer("cell_log_volume", torch.from_numpy(graph.cell_log_volume))
@@ -212,19 +237,30 @@ class HierDualFlightNet(nn.Module):
             dropout=cfg.dropout,
         )
 
-        # Level 1 -> Level 2 Bottom-Up Hierarchical Poolers
-        self.apt_pool = HierarchicalBottomUpPool(d)
-        self.air_pool = HierarchicalBottomUpPool(d)
+        self.use_apt = self.mode in ("full", "airport_only", "rewired_graph")
+        self.use_air = self.mode in ("full", "airline_only", "rewired_graph")
 
-        # Level 2 Macro Dual-Graph Layers
-        self.apt_gnn_layers = nn.ModuleList([
-            BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
-            for _ in range(cfg.gnn_layers)
-        ])
-        self.flow_gnn_layers = nn.ModuleList([
-            BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
-            for _ in range(cfg.gnn_layers)
-        ])
+        # Only instantiate modules active in this ablation mode for accurate parameter accounting
+        if self.use_apt:
+            self.apt_pool = HierarchicalBottomUpPool(d)
+            self.apt_gnn_layers = nn.ModuleList([
+                BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
+                for _ in range(cfg.gnn_layers)
+            ])
+            self.apt_context_proj = nn.Linear(d * 2, d)
+            self.gate_apt = nn.Linear(d * 2, d)
+
+        if self.use_air:
+            self.air_pool = HierarchicalBottomUpPool(d)
+            self.flow_gnn_layers = nn.ModuleList([
+                BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
+                for _ in range(cfg.gnn_layers)
+            ])
+            self.air_context_proj = nn.Linear(d * 2, d)
+            self.gate_air = nn.Linear(d * 2, d)
+
+        if self.use_apt or self.use_air:
+            self.cell_norm = nn.LayerNorm(d)
 
         # Flat cell GNN layers (ONLY used in `flat_cell` ablation)
         if self.mode == "flat_cell":
@@ -236,13 +272,6 @@ class HierDualFlightNet(nn.Module):
                 nn.GELU(),
                 nn.Dropout(cfg.dropout),
             )
-
-        # Level 2 -> Level 1 Top-Down Broadcast & Gated Fusion
-        self.apt_context_proj = nn.Linear(d * 2, d)  # [leave-one-out peers, propagated airport supernode]
-        self.air_context_proj = nn.Linear(d * 2, d)  # [airline flow msg, airline supernode]
-        self.gate_apt = nn.Linear(d * 2, d)
-        self.gate_air = nn.Linear(d * 2, d)
-        self.cell_norm = nn.LayerNorm(d)
 
         # Level 0: Flight-level target attribute encoder & prediction head
         self.flight_car_emb = nn.Embedding(graph.num_carriers, cfg.emb_dim_carrier)
@@ -267,16 +296,19 @@ class HierDualFlightNet(nn.Module):
         )
 
     def encode_snapshots(
-        self, cell_seq: torch.Tensor
-    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        self,
+        cell_seq: torch.Tensor,
+        return_gates: bool = False,
+    ) -> Tuple[torch.Tensor, ...]:
         """Run Level 1 -> Level 2 -> Level 1 hierarchy + dual-graph propagation on `(B, V, K, F)`.
 
         Returns:
           - h_cell:  (B, V, d) updated carrier-airport cell states
           - s_apt:   (B, A, d) macro airport supernode states (zeroed if disabled in ablation)
           - s_air:   (B, C, d) macro airline supernode states (zeroed if disabled in ablation)
+          - optionally `(g_apt_mean, g_air_mean)` of shape `(B, V)` if `return_gates=True`
         """
-        B = cell_seq.shape[0]
+        B, V, _, F_c = cell_seq.shape
         d = self.hidden_dim
 
         # Stage 1: Shared temporal cell encoder
@@ -284,29 +316,30 @@ class HierDualFlightNet(nn.Module):
 
         zero_apt = torch.zeros((B, self.num_airports, d), device=z.device, dtype=z.dtype)
         zero_air = torch.zeros((B, self.num_carriers, d), device=z.device, dtype=z.dtype)
+        zero_g = torch.zeros((B, V), device=z.device, dtype=torch.float32)
 
         if self.mode == "no_graph":
-            return z, zero_apt, zero_air
+            return (z, zero_apt, zero_air, zero_g, zero_g) if return_gates else (z, zero_apt, zero_air)
 
         if self.mode == "flat_cell":
-            # Original spotlight flat pairwise cell aggregation (no Level-2 hierarchy, no external graphs)
             m_apt = self.flat_apt_gnn(z, self.flat_same_apt_edges)
             m_air = self.flat_air_gnn(z, self.flat_same_air_edges)
             h_cell = self.flat_fuse(torch.cat([z, m_apt, m_air], dim=-1))
-            return h_cell, zero_apt, zero_air
+            return (h_cell, zero_apt, zero_air, zero_g, zero_g) if return_gates else (h_cell, zero_apt, zero_air)
+
+        # Per-snapshot activity mask from observation mask channels (mask_arr, mask_dep, mask_overdue)
+        active_mask: Optional[torch.Tensor] = None
+        if self.use_activity_mask and F_c >= 12:
+            active_mask = cell_seq[..., 9:12].sum(dim=(-1, -2)) > 0.0  # (B, V)
 
         # Stage 2 & 3 (Airport branch): Bottom-up pool -> Graph 1 (Airport Neighbor GNN)
-        use_apt = self.mode in ("full", "airport_only")
-        use_air = self.mode in ("full", "airline_only")
-
-        if use_apt:
+        if self.use_apt:
             s_apt, loo_apt = self.apt_pool(
                 z, self.cell_airport_ids, self.cell_log_volume,
-                self.num_airports, return_leave_one_out=True,
+                self.num_airports, return_leave_one_out=True, active_mask=active_mask,
             )
             for layer in self.apt_gnn_layers:
                 s_apt = layer(s_apt, self.apt_edge_index, self.apt_edge_attr)
-            # Top-down broadcast of airport supernode to its member cells
             s_apt_bcast = s_apt[:, self.cell_airport_ids, :]
             u_apt = self.apt_context_proj(torch.cat([loo_apt, s_apt_bcast], dim=-1))
         else:
@@ -314,10 +347,10 @@ class HierDualFlightNet(nn.Module):
             u_apt = torch.zeros_like(z)
 
         # Stage 2 & 3 (Airline branch): Bottom-up pool + Graph 2 (Airline Flow GNN)
-        if use_air:
+        if self.use_air:
             s_air, _ = self.air_pool(
                 z, self.cell_carrier_ids, self.cell_log_volume,
-                self.num_carriers, return_leave_one_out=False,
+                self.num_carriers, return_leave_one_out=False, active_mask=active_mask,
             )
             m_flow = z
             for layer in self.flow_gnn_layers:
@@ -330,19 +363,36 @@ class HierDualFlightNet(nn.Module):
 
         # Stage 4: Top-down gated residual fusion
         delta = torch.zeros_like(z)
-        if use_apt:
+        g_apt_mean = zero_g
+        g_air_mean = zero_g
+        if self.use_apt:
             g_apt = torch.sigmoid(self.gate_apt(torch.cat([z, u_apt], dim=-1)))
             delta = delta + g_apt * u_apt
-        if use_air:
+            if return_gates:
+                g_apt_mean = g_apt.float().mean(dim=-1)
+        if self.use_air:
             g_air = torch.sigmoid(self.gate_air(torch.cat([z, u_air], dim=-1)))
             delta = delta + g_air * u_air
+            if return_gates:
+                g_air_mean = g_air.float().mean(dim=-1)
 
         h_cell = self.cell_norm(z + delta)
+        if return_gates:
+            return h_cell, s_apt, s_air, g_apt_mean, g_air_mean
         return h_cell, s_apt, s_air
 
-    def forward(self, batch: Dict[str, torch.Tensor]) -> torch.Tensor:
+    def forward(
+        self,
+        batch: Dict[str, torch.Tensor],
+        return_gates: bool = False,
+    ):
         """Predict ARR_DELAY (minutes) for all flights in a snapshot-shared batch."""
-        h_cell, s_apt, s_air = self.encode_snapshots(batch["cell_seq"])
+        if return_gates:
+            h_cell, s_apt, s_air, g_apt_mean, g_air_mean = self.encode_snapshots(
+                batch["cell_seq"], return_gates=True
+            )
+        else:
+            h_cell, s_apt, s_air = self.encode_snapshots(batch["cell_seq"], return_gates=False)
 
         f_snap = batch["flight_snap"]
         f_car = batch["flight_carrier"]
@@ -379,4 +429,16 @@ class HierDualFlightNet(nn.Module):
         ], dim=-1))
 
         readout = torch.cat([h_o, h_d, s_o, s_d, s_c, t_feat], dim=-1)
-        return self.readout_mlp(readout).squeeze(-1)
+        pred = self.readout_mlp(readout).squeeze(-1)
+
+        if not return_gates:
+            return pred
+
+        nan_val = torch.tensor(float("nan"), device=pred.device, dtype=torch.float32)
+        gates = {
+            "orig_g_apt": torch.where(oc_valid, g_apt_mean[f_snap, f_oc.clamp_min(0)], nan_val),
+            "orig_g_air": torch.where(oc_valid, g_air_mean[f_snap, f_oc.clamp_min(0)], nan_val),
+            "dest_g_apt": torch.where(dc_valid, g_apt_mean[f_snap, f_dc.clamp_min(0)], nan_val),
+            "dest_g_air": torch.where(dc_valid, g_air_mean[f_snap, f_dc.clamp_min(0)], nan_val),
+        }
+        return pred, gates

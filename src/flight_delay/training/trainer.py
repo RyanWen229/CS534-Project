@@ -45,12 +45,16 @@ def evaluate_model(
     snapshots_per_batch: int = 32,
     max_flights_per_batch: int = 65536,
     use_amp: bool = True,
-) -> Tuple[Dict[str, float], np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate model on unclipped raw ARR_DELAY targets."""
+    return_gates: bool = False,
+):
+    """Evaluate model on unclipped raw ARR_DELAY targets (optionally returning per-flight gates)."""
     model.eval()
     preds_all: List[np.ndarray] = []
     trues_all: List[np.ndarray] = []
     weeks_all: List[np.ndarray] = []
+    gates_acc: Dict[str, List[np.ndarray]] = {
+        "orig_g_apt": [], "orig_g_air": [], "dest_g_apt": [], "dest_g_air": [],
+    }
 
     amp_enabled = use_amp and device.type == "cuda"
     for batch in dataset.iter_batches(
@@ -60,7 +64,12 @@ def evaluate_model(
     ):
         b_dev = _to_device(batch, device)
         with torch.amp.autocast("cuda", enabled=amp_enabled):
-            pred = model(b_dev)
+            if return_gates:
+                pred, g_dict = model(b_dev, return_gates=True)
+                for k, v in g_dict.items():
+                    gates_acc[k].append(v.float().cpu().numpy())
+            else:
+                pred = model(b_dev)
         preds_all.append(pred.float().cpu().numpy())
         trues_all.append(batch["target_raw"].numpy())
         weeks_all.append(batch["week_id"].numpy())
@@ -69,6 +78,9 @@ def evaluate_model(
     y_true = np.concatenate(trues_all)
     weeks = np.concatenate(weeks_all)
     metrics = compute_regression_metrics(y_true, y_pred)
+    if return_gates:
+        gates_out = {k: np.concatenate(v) for k, v in gates_acc.items()}
+        return metrics, y_pred, y_true, weeks, gates_out
     return metrics, y_pred, y_true, weeks
 
 

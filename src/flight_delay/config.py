@@ -18,6 +18,9 @@ class DataConfig:
     lookback_bins: int = 6
     max_overdue_minutes: float = 360.0
     use_weather: bool = False
+    weather_mode: str = "none"  # none | origin_only | all
+    audit_clocks: bool = True
+    openflights_path: str = "data/metadata/openflights_airports.dat"
     min_cell_flights: int = 50
     train_target_clip: Optional[Tuple[float, float]] = (-60.0, 360.0)
 
@@ -32,7 +35,7 @@ class GraphConfig:
 
 @dataclass
 class ModelConfig:
-    mode: str = "full"  # full | airport_only | airline_only | flat_cell | no_graph
+    mode: str = "full"  # full | airport_only | airline_only | flat_cell | no_graph | rewired_graph
     hidden_dim: int = 64
     num_heads: int = 4
     temporal_encoder: str = "gru"  # gru | cnn
@@ -40,6 +43,8 @@ class ModelConfig:
     dropout: float = 0.15
     emb_dim_carrier: int = 16
     emb_dim_airport: int = 24
+    use_activity_mask: bool = True
+    rewire_seed: int = 12345
 
 
 @dataclass
@@ -56,6 +61,7 @@ class TrainingConfig:
     patience: int = 5
     grad_clip: float = 2.0
     num_workers: int = 2
+    catboost_loss: str = "MAE"
 
 
 @dataclass

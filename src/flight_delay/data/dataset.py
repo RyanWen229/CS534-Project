@@ -40,6 +40,21 @@ class SnapshotFlightDataset:
         self.flight_hist_feats = data["flight_hist_feats"][order]
         self.flight_target_raw = data["flight_target"][order]
         self.flight_week_id = data["flight_week_id"][order]
+        self.flight_date_ymd = (
+            data["flight_date_ymd"][order]
+            if "flight_date_ymd" in data
+            else np.zeros(len(self.flight_target_raw), dtype=np.int32)
+        )
+        self.flight_month = (
+            data["flight_month"][order]
+            if "flight_month" in data
+            else np.zeros(len(self.flight_target_raw), dtype=np.int16)
+        )
+        self.flight_utc_min = (
+            data["flight_utc_min"][order]
+            if "flight_utc_min" in data
+            else np.zeros(len(self.flight_target_raw), dtype=np.float64)
+        )
 
         if target_clip is not None:
             self.flight_target = np.clip(self.flight_target_raw, target_clip[0], target_clip[1]).astype(np.float32)

@@ -159,38 +159,68 @@ def train_catboost_baseline(
     learning_rate: float = 0.08,
     use_gpu: bool = False,
     seed: int = 42,
+    loss_function: str = "MAE",
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Train CatBoostRegressor on identical flight attributes + matched causal history summaries."""
+    """Train CatBoostRegressor on identical flight attributes + matched causal history summaries.
+
+    Properly treats carrier, origin, and destination IDs as native categorical features.
+    """
     try:
-        from catboost import CatBoostRegressor
+        from catboost import CatBoostRegressor, Pool
+        import pandas as pd
     except ImportError as exc:
         raise ImportError(
-            "CatBoost is not installed. Run `pip install catboost` to use the CatBoost baseline."
+            "CatBoost and pandas are required to run the CatBoost baseline."
         ) from exc
 
-    def _pack(ds):
-        X = np.concatenate([
-            ds.flight_carrier_id[:, None].astype(np.float32),
-            ds.flight_origin_id[:, None].astype(np.float32),
-            ds.flight_dest_id[:, None].astype(np.float32),
-            ds.flight_num_feats,
-            ds.flight_hist_feats,
-        ], axis=1)
-        return X
+    import gc
 
-    X_tr, y_tr = _pack(train_ds), train_ds.flight_target
-    X_va, y_va = _pack(val_ds), val_ds.flight_target_raw
-    X_te = _pack(test_ds)
+    def _make_pool(ds, label=None) -> "Pool":
+        num = np.concatenate([ds.flight_num_feats, ds.flight_hist_feats], axis=1)
+        cols = {
+            "carrier": ds.flight_carrier_id.astype(np.int32),
+            "origin": ds.flight_origin_id.astype(np.int32),
+            "dest": ds.flight_dest_id.astype(np.int32),
+        }
+        for j in range(num.shape[1]):
+            cols[f"f{j}"] = num[:, j]
+        df = pd.DataFrame(cols)
+        del num, cols
+        pool = Pool(df, label=label, cat_features=[0, 1, 2])
+        del df
+        gc.collect()
+        return pool
 
-    model = CatBoostRegressor(
+    tr_pool = _make_pool(train_ds, label=train_ds.flight_target)
+    va_pool = _make_pool(val_ds, label=val_ds.flight_target_raw)
+
+    loss_key = loss_function
+    if loss_key.lower() == "huber":
+        loss_key = "Huber:delta=15.0"
+
+    kwargs = dict(
         iterations=iterations,
         depth=depth,
         learning_rate=learning_rate,
-        loss_function="MAE",
+        loss_function=loss_key,
         eval_metric="MAE",
         random_seed=seed,
         task_type="GPU" if use_gpu else "CPU",
+        allow_writing_files=False,
         verbose=200,
     )
-    model.fit(X_tr, y_tr, eval_set=(X_va, y_va), early_stopping_rounds=100, verbose=200)
-    return model.predict(X_va).astype(np.float32), model.predict(X_te).astype(np.float32)
+    if use_gpu:
+        kwargs["gpu_ram_part"] = 0.7
+        kwargs["border_count"] = 128
+
+    model = CatBoostRegressor(**kwargs)
+    model.fit(tr_pool, eval_set=va_pool, early_stopping_rounds=100, verbose=200)
+    val_pred = model.predict(va_pool).astype(np.float32)
+    del tr_pool, va_pool
+    gc.collect()
+
+    te_pool = _make_pool(test_ds)
+    test_pred = model.predict(te_pool).astype(np.float32)
+    del te_pool
+    gc.collect()
+    return val_pred, test_pred

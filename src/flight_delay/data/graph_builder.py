@@ -243,3 +243,53 @@ def build_dual_graphs(
         num_airports=A,
         num_cells=V,
     )
+
+
+def rewire_directed_edges_degree_preserving(
+    edge_index: np.ndarray,
+    edge_attr: np.ndarray,
+    num_nodes: int,
+    seed: int = 12345,
+    swaps_per_edge: int = 10,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Maslov-Sneppen directed degree-preserving edge rewiring.
+
+    Preserves exact in-degree and out-degree of every node while randomizing
+    which pairs of nodes are connected (avoiding self-loops and parallel edges).
+    """
+    E = int(edge_index.shape[1])
+    if E < 2:
+        return edge_index.copy(), edge_attr.copy()
+
+    rng = np.random.default_rng(seed)
+    srcs = edge_index[0].astype(np.int64).copy()
+    dsts = edge_index[1].astype(np.int64).copy()
+    edge_set = set(zip(srcs.tolist(), dsts.tolist()))
+
+    n_attempts = E * swaps_per_edge
+    # Pre-draw random edge index pairs for speed
+    idx_a = rng.integers(0, E, size=n_attempts)
+    idx_b = rng.integers(0, E, size=n_attempts)
+
+    for k in range(n_attempts):
+        i = int(idx_a[k])
+        j = int(idx_b[k])
+        if i == j:
+            continue
+        u1, v1 = int(srcs[i]), int(dsts[i])
+        u2, v2 = int(srcs[j]), int(dsts[j])
+        if u1 == u2 or v1 == v2 or u1 == v2 or u2 == v1:
+            continue
+        if (u1, v2) in edge_set or (u2, v1) in edge_set:
+            continue
+        edge_set.remove((u1, v1))
+        edge_set.remove((u2, v2))
+        edge_set.add((u1, v2))
+        edge_set.add((u2, v1))
+        dsts[i] = v2
+        dsts[j] = v1
+
+    perm = rng.permutation(E)
+    new_edge_index = np.stack([srcs, dsts], axis=0)
+    new_edge_attr = edge_attr[perm].copy()
+    return new_edge_index, new_edge_attr

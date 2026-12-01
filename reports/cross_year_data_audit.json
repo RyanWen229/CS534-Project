@@ -1,0 +1,114 @@
+{
+  "bin_minutes": 60,
+  "lookback_bins": 6,
+  "weather_mode": "none",
+  "audit_clocks": true,
+  "vocab": {
+    "carriers": 17,
+    "airports": 316,
+    "cells": 1794
+  },
+  "graphs": {
+    "apt_edges": 6853,
+    "flow_edges": 7752
+  },
+  "splits": {
+    "train_2022": {
+      "audit": {
+        "csv": "data\\raw\\flight_with_weather_2022.csv",
+        "utc_method": "exact_iana_openflights",
+        "audit_clocks": true,
+        "weather_mode": "none",
+        "raw_rows": 6413416,
+        "after_core_dropna": 6413416,
+        "kept_rows": 6413036,
+        "rejected_rows": 380,
+        "rejections": {
+          "unknown_airport_tz": 0,
+          "ambiguous_or_nonexistent_dst": 9,
+          "invalid_scheduled_duration": 4,
+          "scheduled_arrival_clock_mismatch": 129,
+          "nonpositive_actual_duration": 0,
+          "actual_elapsed_mismatch": 41,
+          "actual_departure_clock_mismatch": 45,
+          "actual_arrival_clock_mismatch": 152
+        }
+      },
+      "bins_shape": [
+        8778,
+        1794,
+        12
+      ],
+      "eligible_flights": 6413036,
+      "unseen_orig_cell": 678,
+      "unseen_dest_cell": 671,
+      "target_mean": 6.9224066734313965,
+      "target_median": -5.0
+    },
+    "val_2023": {
+      "audit": {
+        "csv": "data\\raw\\flight_with_weather_2023.csv",
+        "utc_method": "exact_iana_openflights",
+        "audit_clocks": true,
+        "weather_mode": "none",
+        "raw_rows": 6645461,
+        "after_core_dropna": 6645461,
+        "kept_rows": 6645020,
+        "rejected_rows": 441,
+        "rejections": {
+          "unknown_airport_tz": 0,
+          "ambiguous_or_nonexistent_dst": 8,
+          "invalid_scheduled_duration": 1,
+          "scheduled_arrival_clock_mismatch": 280,
+          "nonpositive_actual_duration": 0,
+          "actual_elapsed_mismatch": 38,
+          "actual_departure_clock_mismatch": 21,
+          "actual_arrival_clock_mismatch": 93
+        }
+      },
+      "bins_shape": [
+        8780,
+        1794,
+        12
+      ],
+      "eligible_flights": 6645020,
+      "unseen_orig_cell": 21644,
+      "unseen_dest_cell": 21691,
+      "target_mean": 6.559545516967773,
+      "target_median": -6.0
+    },
+    "test_2024": {
+      "audit": {
+        "csv": "data\\raw\\flight_with_weather_2024.csv",
+        "utc_method": "exact_iana_openflights",
+        "audit_clocks": true,
+        "weather_mode": "none",
+        "raw_rows": 6284841,
+        "after_core_dropna": 6284841,
+        "kept_rows": 6284671,
+        "rejected_rows": 170,
+        "rejections": {
+          "unknown_airport_tz": 0,
+          "ambiguous_or_nonexistent_dst": 6,
+          "invalid_scheduled_duration": 0,
+          "scheduled_arrival_clock_mismatch": 128,
+          "nonpositive_actual_duration": 0,
+          "actual_elapsed_mismatch": 26,
+          "actual_departure_clock_mismatch": 0,
+          "actual_arrival_clock_mismatch": 10
+        }
+      },
+      "bins_shape": [
+        8805,
+        1794,
+        12
+      ],
+      "eligible_flights": 6284670,
+      "unseen_orig_cell": 36177,
+      "unseen_dest_cell": 36222,
+      "target_mean": 7.105424404144287,
+      "target_median": -6.0
+    }
+  },
+  "elapsed_seconds": 2811.56
+}

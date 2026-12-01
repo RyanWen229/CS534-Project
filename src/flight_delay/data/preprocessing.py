@@ -344,7 +344,8 @@ def build_split_tensors(
         (records.crs_elapsed[eligible] / 120.0),
         np.log1p(dist_km) / 8.0,
     ]
-    if cfg.use_weather and records.weather is not None:
+    w_enabled = cfg.use_weather or (getattr(cfg, "weather_mode", "none") != "none")
+    if w_enabled and records.weather is not None:
         w = records.weather[eligible]
         for j in range(w.shape[1]):
             num_list.append(w[:, j] / 20.0)
@@ -367,6 +368,13 @@ def build_split_tensors(
     # Week ID for paired weekly block-bootstrap CIs
     min_cut = float(np.min(cutoff_utc[eligible])) if np.any(eligible) else 0.0
     f_week = np.floor((cutoff_utc[eligible] - min_cut) / (7.0 * 1440.0)).astype(np.int32)
+    f_date_ymd = (
+        records.date_ymd[eligible].astype(np.int32)
+        if records.date_ymd is not None
+        else np.zeros(len(f_target), dtype=np.int32)
+    )
+    f_month = records.month[eligible].astype(np.int16)
+    f_utc_min = records.sched_dep_utc[eligible].astype(np.float64)
 
     return {
         "cell_bins": cell_bins,
@@ -381,6 +389,9 @@ def build_split_tensors(
         "flight_hist_feats": f_hist,
         "flight_target": f_target,
         "flight_week_id": f_week,
+        "flight_date_ymd": f_date_ymd,
+        "flight_month": f_month,
+        "flight_utc_min": f_utc_min,
     }
 
 
