@@ -1,0 +1,57 @@
+{
+  "kind": "pipeline smoke test, not final cross-year evaluation",
+  "train_rows": 98726,
+  "validation_rows": 65856,
+  "fit_cutoff_utc": "2022-01-09T21:05:00+00:00",
+  "train_dates": [
+    "2022-01-03",
+    "2022-01-09"
+  ],
+  "validation_dates": [
+    "2022-01-10",
+    "2022-01-13"
+  ],
+  "caveats": [
+    "January-only pilot; no hyperparameter search or uncertainty estimates",
+    "History includes only observed-outcome records; cancellation handling unknown",
+    "Ridge is a linear diagnostic, not CatBoost or MLP",
+    "Event time approximates publication time; overdue stock starts Jan 1"
+  ],
+  "results": [
+    {
+      "model": "training_median",
+      "mae": 18.188213678328474,
+      "rmse": 36.650985236148415
+    },
+    {
+      "model": "training_mean",
+      "mae": 29.299090839735065,
+      "rmse": 41.723511094492125
+    },
+    {
+      "model": "ridge_base",
+      "mae": 33.32749072269168,
+      "rmse": 45.671439855902214
+    },
+    {
+      "model": "ridge_own",
+      "mae": 25.185861120830403,
+      "rmse": 40.034922132378796
+    },
+    {
+      "model": "ridge_own_airport",
+      "mae": 22.706234184385895,
+      "rmse": 38.72424640373959
+    },
+    {
+      "model": "ridge_own_airline",
+      "mae": 22.440196822422543,
+      "rmse": 38.54567126134294
+    },
+    {
+      "model": "ridge_own_both",
+      "mae": 20.443205236976652,
+      "rmse": 37.652549628826975
+    }
+  ]
+}

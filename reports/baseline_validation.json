@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "checks": 74,
+  "metric_checks": 64,
+  "serialized_model_checks": 10,
+  "validation_rows": 65856
+}

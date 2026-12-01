@@ -1,0 +1,13 @@
+{
+  "targets": [
+    4031106,
+    5327095,
+    1921813,
+    4400523,
+    4971292
+  ],
+  "source_rows": 221434,
+  "checks": 570,
+  "status": "passed",
+  "method": "Independent direct scan oracle versus sorted prefix sums, fixed seed 534"
+}

@@ -1,0 +1,11 @@
+{
+  "source_operating_date_start": "2022-01-01",
+  "source_operating_date_end_exclusive": "2022-01-15",
+  "shared_schedule_utc_start": "2022-01-01T11:00:00+00:00",
+  "shared_schedule_utc_end_exclusive": "2022-01-14T14:00:00+00:00",
+  "target_cutoff_min": "2022-01-02T21:05:00+00:00",
+  "target_cutoff_max": "2022-01-14T08:55:00+00:00",
+  "target_rows": 174202,
+  "six_hour_schedule_window_inside_source": true,
+  "caveat": "Scheduled-date coverage only. Arbitrarily delayed pre-2022 arrivals/overdue flights remain unknown."
+}

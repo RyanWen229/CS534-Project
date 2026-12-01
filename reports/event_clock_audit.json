@@ -1,0 +1,11 @@
+{
+  "checked_rows": 221435,
+  "tolerance_minutes": 1,
+  "actual_clock_mismatches": [
+    {
+      "source_row_id": 3698494,
+      "event": "arr",
+      "clock_difference_minutes": 17
+    }
+  ]
+}
