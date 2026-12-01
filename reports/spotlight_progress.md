@@ -1,3 +1,5 @@
+> 合并更新：远端新增了 `src/flight_delay/` 下的分层双图网络、训练流程与 Colab notebook。下文“尚未实现”描述的是本地一月基线阶段；现已有合入的实现，但尚未在本轮真实数据上验证。实际完成的实验成绩仍以一月基线报告为准。两套流程差异见 [merge_notes.md](merge_notes.md)。
+
 # Spotlight 项目进度（2026-11-30）
 
 当前方案以团队 spotlight 为准：在计划起飞前一小时预测到达延误分钟数，主指标 MAE、RMSE。proposal.tex 仍是早期分类方案，待最终报告阶段同步。

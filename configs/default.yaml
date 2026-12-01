@@ -1,0 +1,45 @@
+# Grounded configuration for Flight-Delay Prediction (Spotlight + Hierarchical Dual-Graph)
+
+data:
+  train_year: 2022
+  val_year: 2023
+  test_year: 2024
+  cutoff_minutes: 60            # Predict 1 hour before scheduled departure
+  bin_minutes: 60               # Discrete UTC snapshot grid (60 min -> 8,760 snaps/yr)
+  lookback_bins: 6              # 6 hours of recent causal operating history
+  max_overdue_minutes: 360.0    # Cap for observable overdue departure duration
+  use_weather: false            # Strict cutoff purity by default; set true for weather ablation
+  min_cell_flights: 50          # Filter ultra-rare (carrier, airport) cells in training
+  train_target_clip: [-60.0, 360.0]  # Optional winsorization for training stability only (val/test unclipped)
+
+graph:
+  # Graph 1: Airport Neighbor Graph (G_apt)
+  airport_top_k_routes: 15      # Top-k inbound route neighbors per airport (by 2022 volume)
+  airport_geo_radius_km: 400.0  # Geographic proximity threshold (Haversine km)
+  airport_geo_sigma_km: 250.0   # RBF kernel scale for geographic edge weight
+  # Graph 2: Airline Flow Graph (G_flow)
+  airline_top_k_flows: 12       # Top-k inbound carrier-specific flow neighbors per (carrier, airport) cell
+
+model:
+  mode: "full"                  # Options: full, airport_only, airline_only, flat_cell, no_graph
+  hidden_dim: 64
+  num_heads: 4
+  temporal_encoder: "gru"       # Options: gru, cnn
+  gnn_layers: 1
+  dropout: 0.15
+  emb_dim_carrier: 16
+  emb_dim_airport: 24
+
+training:
+  seed: 42
+  epochs: 20
+  snapshots_per_batch: 24       # Snapshot-shared batching (~15k-25k flights per GPU step)
+  max_flights_per_batch: 32768  # Cap flights per step for stable VRAM on Colab T4
+  lr: 1.5e-3
+  weight_decay: 1.0e-4
+  loss: "huber"                 # Options: huber, l1, mse
+  huber_delta: 15.0             # Transition from quadratic to linear at 15 min
+  use_amp: true                 # Mixed precision for Colab T4/L4/A100
+  patience: 5                   # Early stopping on 2023 validation MAE
+  grad_clip: 2.0
+  num_workers: 2

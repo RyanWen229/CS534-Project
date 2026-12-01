@@ -1,5 +1,31 @@
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
 .venv/
-data/sample/
-data/raw/
-data/processed/
+venv/
+
+# Data, caches, and outputs
+/data/
+/checkpoints/
+/runs/
+/outputs/
+*.csv
+*.parquet
+*.npz
+*.pt
+*.pth
+*.cbm
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Keep lightweight provenance used by the January audit.
+!/data/
+/data/*
+!/data/metadata/

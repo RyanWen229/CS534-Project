@@ -1,3 +1,5 @@
+> 合并更新：远端新增了 `src/flight_delay/` 下的分层双图网络、训练流程与 Colab notebook。下文“尚未实现”描述的是本地一月基线阶段；现已有合入的实现，但尚未在本轮真实数据上验证。实际完成的实验成绩仍以一月基线报告为准。两套流程差异见 [merge_notes.md](merge_notes.md)。
+
 # 项目阶段工作说明
 
 更新日期：2026 年 11 月 30 日  
@@ -157,7 +159,7 @@ proposal.tex 尚未同步修改；后续执行应以 spotlight 和本轮说明�
 
 模型、预处理器和逐航班验证预测保存在 data/processed/baselines/。大体积原始数据、中间数据和模型通过 .gitignore 排除，不会自动进入 Git。
 
-本机 NumPy 2.0.2 曾产生矩阵运算警告，已在项目虚拟环境切换为 1.26.4，并在将 RuntimeWarning 视为错误的条件下重新训练。依赖版本记录在 requirements.txt。
+本机 NumPy 2.0.2 曾产生矩阵运算警告，已在项目虚拟环境切换为 1.26.4，并在将 RuntimeWarning 视为错误的条件下重新训练。依赖版本记录在 requirements-baselines.txt。
 
 ## 8. 主要文件入口
 

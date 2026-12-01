@@ -1,4 +1,76 @@
-# Flight delay prediction with airport + airline context
+# Flight-Delay Prediction with Hierarchical Airport + Airline Context
+
+**Authors:** Shenghan Wen, Oliver Sun, Zanxu Wang (Emory CS 534)
+
+Predicting **arrival-delay minutes (`ARR_DELAY`) one hour before scheduled departure** on the **Aeolus** dataset (2022 train / 2023 validation / 2024 held-out test) using a **3-Level Hierarchical Dual-Graph Spatio-Temporal Network (`HierDualFlightNet`)**.
+
+---
+
+## Core Idea & Addressing the Hierarchy Critique
+
+A flight's delay reflects both **local/regional airport conditions** and **airline-wide operational disruptions**. Rather than flattening `(carrier, airport)` cells into a single homogeneous GNN (which loses the explicit airport and airline hierarchy), `HierDualFlightNet` models three explicit levels coupled with two domain graphs:
+
+1. **Level 1 (Meso — Carrier–Airport Cells):** Shared temporal encoder over strictly cutoff-observable lookback bins (observed delays, traffic, **overdue departures**, observation masks).
+2. **Level 1 $\to$ Level 2 (Bottom-Up Hierarchical Pooling):** Traffic- and attention-weighted pooling into explicit **Airport supernodes** and **Airline supernodes** (plus leave-one-out same-airport peer context).
+3. **Level 2 (Macro — Dual-Graph Propagation):**
+   - **Graph 1 — Airport Neighbor Graph ($\mathcal{G}_{\text{apt}}$):** Directed route-volume + Haversine geographic proximity edges between airports.
+   - **Graph 2 — Airline Flow Graph ($\mathcal{G}_{\text{flow}}$):** Carrier-specific directed operational flow edges $(c, a') \to (c, a)$ across airports.
+4. **Level 2 $\to$ Level 1 (Top-Down Gated Broadcast) $\to$ Level 0 (Flight Readout):** Gated fusion back to carrier–airport cells, then origin/destination readout concatenated with target flight attributes $T_f$ to predict `ARR_DELAY` (minutes).
+
+See [docs/methodology.md](docs/methodology.md) for the full mathematical formulation and literature grounding, and [docs/aeolus_dataset_guide.md](docs/aeolus_dataset_guide.md) for the Aeolus schema audit, causal timezone/cutoff alignment, and Colab GPU efficiency analysis.
+
+---
+
+## Repository Structure
+
+```text
+├── configs/default.yaml              # Unified experiment, data, graph, and model config
+├── docs/
+│   ├── methodology.md                # Grounded methodology & ablation matrix
+│   └── aeolus_dataset_guide.md       # Aeolus schema audit, leakage checks & Colab GPU guide
+├── notebooks/
+│   └── colab_train_aeolus.ipynb      # End-to-end Google Colab GPU training notebook
+├── scripts/
+│   ├── prepare_aeolus.py             # Preprocess Aeolus 2022–2024 CSVs (or synthetic smoke data)
+│   ├── train.py                      # Train HierDualFlightNet ablations & baselines
+│   └── evaluate_ablations.py         # Evaluate & tabulate MAE/RMSE on 2024 test set
+├── src/flight_delay/
+│   ├── config.py                     # YAML config dataclasses
+│   ├── data/
+│   │   ├── aeolus_schema.py          # Column allowlist/denylist, UTC alignment, CSV loader
+│   │   ├── preprocessing.py          # Strictly causal binning + overdue counts + matched tabular summaries
+│   │   ├── graph_builder.py          # Training-only G_apt, G_flow, and hierarchy incidence maps
+│   │   └── dataset.py                # Snapshot-shared PyTorch Dataset & SnapshotBatchSampler
+│   ├── models/
+│   │   ├── temporal_encoder.py       # Shared GRU/CNN temporal cell encoder
+│   │   ├── hierarchical_gnn.py       # HierDualFlightNet + all 5 controlled ablation modes
+│   │   └── baselines.py              # Tabular MLP, Airport-only STPN-style GNN, CatBoost wrapper
+│   └── training/
+│       ├── metrics.py                # MAE, RMSE, P90 error, weekly block-bootstrap CIs
+│       └── trainer.py                # AMP GPU trainer with early stopping & checkpointing
+└── tests/
+    └── test_pipeline.py              # End-to-end leakage, graph, model & training verification
+```
+
+---
+
+## Quickstart
+
+### 1. Local Smoke Test (No Kaggle Download Needed)
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=src python3 scripts/prepare_aeolus.py --synthetic --output-dir data/synthetic
+PYTHONPATH=src python3 scripts/train.py --data-dir data/synthetic --model full --epochs 3
+```
+
+### 2. Google Colab GPU Training on Real Aeolus (2022–2024)
+
+Open [`notebooks/colab_train_aeolus.ipynb`](notebooks/colab_train_aeolus.ipynb) in Google Colab (T4 / L4 / A100 runtime). It downloads only `flight_with_weather_{2022,2023,2024}.csv` via Kaggle API, caches compact snapshot tensors to Google Drive, and runs the full ablation suite (`full`, `airport_only`, `airline_only`, `flat_cell`, `no_graph`, `stpn_airport`, `mlp`, `catboost`) in minutes using **snapshot-shared batching + AMP**.
+
+
+## Audited January pilot and project status
+
 
 项目当前工作、结果与剩余事项见 [项目阶段工作说明](reports/project_status.md)。
 
@@ -28,11 +100,11 @@ python3 scripts/pilot_regression.py
 
 ## 当前基线与审计
 
-依赖固定在 requirements.txt；本轮 NumPy 2.0.2 在本机产生矩阵运算警告，已切换到虚拟环境内的 1.26.4 并重新训练，运行时将 RuntimeWarning 当作错误。
+基线依赖固定在 requirements-baselines.txt；本轮 NumPy 2.0.2 在本机产生矩阵运算警告，已切换到虚拟环境内的 1.26.4 并重新训练，运行时将 RuntimeWarning 当作错误。
 
 ```sh
 python3 -m venv --system-site-packages .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements-baselines.txt
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/audit_duplicates.py --database data/processed/duplicate_audit_fresh.sqlite
 .venv/bin/python scripts/prepare_history.py data/raw/flight_with_weather_2022.csv
@@ -47,3 +119,5 @@ python3 -m venv --system-site-packages .venv
 重复审计需要一个尚不存在的 SQLite 路径，避免混合不同扫描的数据。它会扫描全年原始 CSV，并记录当前 normalize 规则下窗口内的异常。
 
 完整结果见 reports/baselines_january.md。CatBoost 与 one-hot MLP 均有五组匹配输入、三个随机种子；验证集用于早停，是开发结果。模型与逐航班预测保存在 data/processed/baselines/。
+
+The hierarchical GNN implementation above and the January pilot are separate pipelines. GNN real-data results have not been verified in this merge. Their time alignment, binning, loss, and clipping settings must be reconciled before comparing scores. See [merge notes](reports/merge_notes.md).
