@@ -1,6 +1,6 @@
 # Local external baseline results (partial)
 
-Generated: 2026-12-02T00:19:33.170417-05:00
+Generated: 2026-12-02T10:49:53.606124-05:00
 
 Training base commit: `84a387c`; adapter code is included alongside this report.
 
@@ -12,10 +12,13 @@ Training base commit: `84a387c`; adapter code is included alongside this report.
 | lstm_flight_adapter | 21.5120 | 22.3365 | 56.2287 | 43.6996 | 0.2843 |
 | stpn_flight_adapter | 21.9588 | 22.7648 | 57.1598 | 44.7812 | 0.2090 |
 | aeolus_chain_adapter | 22.5395 | 23.5467 | 58.2421 | 45.6941 | 0.0074 |
+| sgdan_flightnumber_adapter | 22.6854 | 23.6529 | 58.1151 | 45.9475 | 0.1054 |
 
 All regression errors are in minutes. Lower is better for MAE/RMSE/P90; higher is better for F1.
 
-SGDAN flight-number adaptation is still training; RF is paused. Validation-only results from incomplete training are excluded from this table.
+All scheduled neural adapters have completed training and test evaluation. SGDAN stopped normally at epoch 7 after four consecutive epochs without validation MAE improvement (patience = 4). Its best checkpoint, from epoch 3 (validation MAE 22.6854 minutes), was restored for test evaluation.
+
+RF (`rf_matched_hist`) remains paused on CPU and has no completed test result. Validation-only results from incomplete training are excluded from this table.
 
 No local full-model predictions are available, so paired bootstrap confidence intervals and significance claims are not included.
 
@@ -27,3 +30,4 @@ See [adapter definitions and deviations](../docs/paper_baselines.md) and [machin
 - `runs/paper_baselines/lstm_flight_adapter/lstm_flight_adapter_test_metrics.json`
 - `runs/paper_baselines/stpn_flight_adapter/stpn_flight_adapter_test_metrics.json`
 - `runs/paper_baselines/aeolus_chain_adapter/aeolus_chain_adapter_metrics.json`
+- `runs/paper_baselines/sgdan_flightnumber_adapter/sgdan_flightnumber_adapter_metrics.json`

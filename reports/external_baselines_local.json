@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T00:19:33.170417-05:00",
+  "generated_at": "2026-12-02T10:49:53.606124-05:00",
   "base_commit": "84a387c3b02b2f3f44eb5c6c0b8b5b99143099ba",
   "code_state": "Baseline adapter implementation is included alongside this report",
   "protocol": "2022 train / 2023 validation / 2024 test; cutoff 60 minutes; unclipped test targets",
@@ -213,11 +213,59 @@
       },
       "best_epoch": 1,
       "num_params": 19849
+    },
+    {
+      "run_name": "sgdan_flightnumber_adapter",
+      "paper_reproduction": false,
+      "prediction_order": "raw_npz",
+      "val_metrics": {
+        "mae": 22.685355979769096,
+        "rmse": 56.882587653762634,
+        "p90_abs_err": 43.18286218643194,
+        "f1_delay_gt15": 0.12742082037420005,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 23.65291107995314,
+        "rmse": 58.11510579138925,
+        "p90_abs_err": 45.9475109338761,
+        "f1_delay_gt15": 0.10538291334844263,
+        "n_flights": 6284670
+      },
+      "metrics_source": "runs/paper_baselines/sgdan_flightnumber_adapter/sgdan_flightnumber_adapter_metrics.json",
+      "provenance": {
+        "source": "https://www.mdpi.com/1424-8220/20/22/6433",
+        "grouping": "carrier/flight_number/date, not verified aircraft chains",
+        "inputs": "schedule features and frozen entity embeddings; no weather or realized outcomes",
+        "task": "arrival-delay regression at a 60-minute cutoff; original paper predicts departure delay three hours ahead",
+        "paper_reproduction": false,
+        "training": {
+          "seed": 42,
+          "epochs": 15,
+          "snapshots_per_batch": 24,
+          "max_flights_per_batch": 1024,
+          "lr": 0.0015,
+          "weight_decay": 0.0001,
+          "loss": "huber",
+          "huber_delta": 15.0,
+          "use_amp": true,
+          "patience": 4,
+          "grad_clip": 2.0,
+          "num_workers": 2,
+          "catboost_loss": "MAE"
+        },
+        "data_dir": "data/processed_60m",
+        "implementation": "independent paper-inspired adaptation; not author code",
+        "neighbors": "up to 8 earlier-scheduled flights plus self; same airport and scheduled-departure UTC hour; schedule features only"
+      },
+      "best_epoch": 3,
+      "num_params": 25837,
+      "stopped_epoch": 7,
+      "stop_reason": "Validation MAE did not improve for four consecutive epochs; best epoch 3 restored for evaluation"
     }
   ],
   "pending": [
-    "sgdan_flightnumber_adapter (training)",
-    "rf_matched_hist (paused)"
+    "rf_matched_hist (paused; no completed test result)"
   ],
   "comparison_limit": "No local full-model predictions; no paired confidence intervals computed"
 }

@@ -98,7 +98,7 @@ Full machine-readable metrics and detailed tables are saved in [`reports/final_r
 
 ## Additional Paper-Backed Baseline Adapters (Local M5 Runs)
 
-Four additional adapters have completed the same 2022 train / 2023 validation /
+Five additional adapters have completed the same 2022 train / 2023 validation /
 2024 test protocol, with a 60-minute prediction cutoff and all **6,284,670**
 unclipped test targets. These are task adaptations, **not original-paper
 reproductions**; source code, input changes and limitations are documented in
@@ -110,14 +110,16 @@ reproductions**; source code, input changes and limitations are documented in
 | LSTM flight adapter | 22.3365 | 56.2287 | 0.2843 |
 | STPN author-backbone flight adapter | 22.7648 | 57.1598 | 0.2090 |
 | Aeolus flight-number chain LSTM adapter | 23.5467 | 58.2421 | 0.0074 |
+| SGDAN flight-number adapter | 23.6529 | 58.1151 | 0.1054 |
 
 See the [complete local report](reports/external_baselines_local.md) and
 [machine-readable metrics](reports/external_baselines_local.json). These runs
 use one seed (42); local full-model predictions are unavailable, so no paired
 bootstrap significance claims are made for these additional rows. The three
-airport adapters ran on Apple M5 Metal; the completed chain run used CPU.
-SGDAN flight-number adaptation is still training; RF is paused and has no
-completed test result. Raw data, prediction arrays and checkpoints remain
+airport adapters ran on Apple M5 Metal; the Aeolus chain run used CPU, and the SGDAN adapter ran on Metal.
+SGDAN completed with early stopping at epoch 7 (patience 4), using its best
+checkpoint from epoch 3 for test evaluation. RF remains paused on CPU and has
+no completed test result. Raw data, prediction arrays and checkpoints remain
 excluded from Git.
 
 ## Next Steps & Open Team Items
