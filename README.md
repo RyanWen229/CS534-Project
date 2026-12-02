@@ -96,11 +96,36 @@ Full machine-readable metrics and detailed tables are saved in [`reports/final_r
 
 ---
 
+## Additional Paper-Backed Baseline Adapters (Local M5 Runs)
+
+Four additional adapters have completed the same 2022 train / 2023 validation /
+2024 test protocol, with a 60-minute prediction cutoff and all **6,284,670**
+unclipped test targets. These are task adaptations, **not original-paper
+reproductions**; source code, input changes and limitations are documented in
+[`docs/paper_baselines.md`](docs/paper_baselines.md).
+
+| Adapter | 2024 Test MAE (min) | RMSE (min) | F1 (>15 min) |
+|---|---:|---:|---:|
+| DST-GAT flight adapter | 22.3312 | 56.3019 | 0.2845 |
+| LSTM flight adapter | 22.3365 | 56.2287 | 0.2843 |
+| STPN author-backbone flight adapter | 22.7648 | 57.1598 | 0.2090 |
+| Aeolus flight-number chain LSTM adapter | 23.5467 | 58.2421 | 0.0074 |
+
+See the [complete local report](reports/external_baselines_local.md) and
+[machine-readable metrics](reports/external_baselines_local.json). These runs
+use one seed (42); local full-model predictions are unavailable, so no paired
+bootstrap significance claims are made for these additional rows. The three
+airport adapters ran on Apple M5 Metal; the completed chain run used CPU.
+SGDAN flight-number adaptation is still training; RF is paused and has no
+completed test result. Raw data, prediction arrays and checkpoints remain
+excluded from Git.
+
 ## Next Steps & Open Team Items
 
 1. **Plug in External Paper Baselines (Teammate Handoff Ready):**
+   - **Local integration:** STPN/LSTM/DST-GAT flight-level adapters are available through `scripts/run_paper_baselines.py`; Aeolus chain and an independent SGDAN flight-number adaptation through `scripts/run_chain_baseline.py`. Four completed results are reported above, separately from the original benchmark table.
    - We already cover **CatBoost**, **Tabular MLP**, **Spotlight Flat Cell GNN**, and an **Airport-Only STPN** proxy.
-   - Still to plug into our exact audited `data/processed_60m/` split: external paper implementations from the Spotlight slide — **official STPN** (Wu et al., 2024), **DST-GAT / LSTM / RF** (Sun et al., 2022), **Aeolus flight-chain baseline** (Xu et al., 2025), **SGDAN** (Guo et al., 2020), and optionally **XGBoost** (from `proposal.tex`).
+   - Remaining: finish the **SGDAN flight-number adaptation** and **RF** run, optionally add **XGBoost**, and evaluate paired CIs when matching full-model predictions are available. Aircraft-chain data would still be needed for a faithful SGDAN reproduction.
    - Follow **[`docs/external_baselines_guide.md`](docs/external_baselines_guide.md)** and submit predictions through `scripts/evaluate_external_preds.py` for automatic row-alignment verification and matched 95% weekly bootstrap CIs.
 2. **Optional Lightweight v1 Model Tuning + Multi-Task Classification Head (No CSV Reprocessing):**
    - On the frozen `data/processed_60m/` dataset, add optional `P(delay > 15m)` and `P(delay > 60m)` multi-task heads (recovering **`ROC-AUC`**, **`PR-AUC`**, and calibrated **`F1`** from `proposal.tex` alongside Spotlight's `MAE` and `RMSE`) plus lightweight 2023-validation hyperparameter search (`hidden_dim`, `gnn_layers`, `SmoothL1Loss(beta)` / hybrid loss, 3-seed ensemble).
@@ -111,7 +136,7 @@ Full machine-readable metrics and detailed tables are saved in [`reports/final_r
 
 ## Exact Scripts & Commands Used to Run Everything
 
-Every result, table, and figure in `reports/` was produced by the exact commands below (tested on Python 3.11 + CUDA PyTorch on an RTX 4090 GPU; on Windows PowerShell set `$env:PYTHONPATH="src"` before each command).
+The original benchmark results and figures use the commands below (tested on Python 3.11 + CUDA PyTorch on an RTX 4090 GPU; on Windows PowerShell set `$env:PYTHONPATH="src"` before each command). The additional local adapters use the separate commands and hardware documented in [`docs/paper_baselines.md`](docs/paper_baselines.md).
 
 ### 1. Environment Setup & Unit-Test Verification
 ```bash

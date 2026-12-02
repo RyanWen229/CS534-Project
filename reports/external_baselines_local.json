@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-12-02T00:19:33.170417-05:00",
+  "base_commit": "84a387c3b02b2f3f44eb5c6c0b8b5b99143099ba",
+  "code_state": "Baseline adapter implementation is included alongside this report",
+  "protocol": "2022 train / 2023 validation / 2024 test; cutoff 60 minutes; unclipped test targets",
+  "test_flights": 6284670,
+  "completed": [
+    {
+      "run_name": "dst_gat_flight_adapter",
+      "paper_reproduction": false,
+      "metrics_source": "runs/paper_baselines/dst_gat_flight_adapter/dst_gat_flight_adapter_test_metrics.json",
+      "val_metrics": {
+        "mae": 21.493814359714964,
+        "rmse": 55.62355057705426,
+        "p90_abs_err": 41.68067450523382,
+        "f1_delay_gt15": 0.26244504847950245,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.33115286203438,
+        "rmse": 56.30188905177087,
+        "p90_abs_err": 44.159226441383375,
+        "f1_delay_gt15": 0.2845203375466759,
+        "n_flights": 6284670
+      },
+      "provenance": {
+        "model": "dst_gat",
+        "paper_reproduction": false,
+        "adaptation": "frozen training graph, mean cell histories, common flight readout; weather disabled",
+        "source": "https://github.com/junzis/atdelay",
+        "training": {
+          "seed": 42,
+          "epochs": 15,
+          "snapshots_per_batch": 4,
+          "max_flights_per_batch": 8192,
+          "lr": 0.0015,
+          "weight_decay": 0.0001,
+          "loss": "huber",
+          "huber_delta": 15.0,
+          "use_amp": true,
+          "patience": 4,
+          "grad_clip": 2.0,
+          "num_workers": 2,
+          "catboost_loss": "MAE"
+        },
+        "model_config": {
+          "mode": "full",
+          "hidden_dim": 64,
+          "num_heads": 4,
+          "temporal_encoder": "gru",
+          "gnn_layers": 1,
+          "dropout": 0.15,
+          "emb_dim_carrier": 16,
+          "emb_dim_airport": 24,
+          "use_activity_mask": true,
+          "rewire_seed": 12345
+        },
+        "data_dir": "data/processed_60m"
+      },
+      "best_epoch": 6,
+      "num_params": 106265
+    },
+    {
+      "run_name": "lstm_flight_adapter",
+      "paper_reproduction": false,
+      "metrics_source": "runs/paper_baselines/lstm_flight_adapter/lstm_flight_adapter_test_metrics.json",
+      "val_metrics": {
+        "mae": 21.512036037458053,
+        "rmse": 55.513361477460265,
+        "p90_abs_err": 41.12099580764776,
+        "f1_delay_gt15": 0.27049781830846914,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.33653881317214,
+        "rmse": 56.228698245181,
+        "p90_abs_err": 43.69960836768152,
+        "f1_delay_gt15": 0.2842839109130429,
+        "n_flights": 6284670
+      },
+      "provenance": {
+        "model": "lstm",
+        "paper_reproduction": false,
+        "adaptation": "frozen training graph, mean cell histories, common flight readout; weather disabled",
+        "source": "https://github.com/junzis/atdelay",
+        "training": {
+          "seed": 42,
+          "epochs": 15,
+          "snapshots_per_batch": 4,
+          "max_flights_per_batch": 8192,
+          "lr": 0.0015,
+          "weight_decay": 0.0001,
+          "loss": "huber",
+          "huber_delta": 15.0,
+          "use_amp": true,
+          "patience": 4,
+          "grad_clip": 2.0,
+          "num_workers": 2,
+          "catboost_loss": "MAE"
+        },
+        "model_config": {
+          "mode": "full",
+          "hidden_dim": 64,
+          "num_heads": 4,
+          "temporal_encoder": "gru",
+          "gnn_layers": 1,
+          "dropout": 0.15,
+          "emb_dim_carrier": 16,
+          "emb_dim_airport": 24,
+          "use_activity_mask": true,
+          "rewire_seed": 12345
+        },
+        "data_dir": "data/processed_60m"
+      },
+      "best_epoch": 15,
+      "num_params": 596285
+    },
+    {
+      "run_name": "stpn_flight_adapter",
+      "paper_reproduction": false,
+      "metrics_source": "runs/paper_baselines/stpn_flight_adapter/stpn_flight_adapter_test_metrics.json",
+      "val_metrics": {
+        "mae": 21.958776760833423,
+        "rmse": 56.4237186071438,
+        "p90_abs_err": 42.69744586944585,
+        "f1_delay_gt15": 0.17474794268681595,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 22.764796915498817,
+        "rmse": 57.15981942541534,
+        "p90_abs_err": 44.78121109008791,
+        "f1_delay_gt15": 0.20902045208482742,
+        "n_flights": 6284670
+      },
+      "provenance": {
+        "model": "stpn",
+        "paper_reproduction": false,
+        "adaptation": "frozen training graph, mean cell histories, common flight readout; weather disabled",
+        "source": "https://raw.githubusercontent.com/Kaimaoge/STPN/main/model.py",
+        "training": {
+          "seed": 42,
+          "epochs": 15,
+          "snapshots_per_batch": 4,
+          "max_flights_per_batch": 8192,
+          "lr": 0.0015,
+          "weight_decay": 0.0001,
+          "loss": "huber",
+          "huber_delta": 15.0,
+          "use_amp": true,
+          "patience": 4,
+          "grad_clip": 2.0,
+          "num_workers": 2,
+          "catboost_loss": "MAE"
+        },
+        "model_config": {
+          "mode": "full",
+          "hidden_dim": 64,
+          "num_heads": 4,
+          "temporal_encoder": "gru",
+          "gnn_layers": 1,
+          "dropout": 0.15,
+          "emb_dim_carrier": 16,
+          "emb_dim_airport": 24,
+          "use_activity_mask": true,
+          "rewire_seed": 12345
+        },
+        "data_dir": "data/processed_60m"
+      },
+      "best_epoch": 10,
+      "num_params": 129117
+    },
+    {
+      "run_name": "aeolus_chain_adapter",
+      "paper_reproduction": false,
+      "metrics_source": "runs/paper_baselines/aeolus_chain_adapter/aeolus_chain_adapter_metrics.json",
+      "val_metrics": {
+        "mae": 22.539481546865865,
+        "rmse": 57.002942950274765,
+        "p90_abs_err": 42.90346760749817,
+        "f1_delay_gt15": 0.01807939738321767,
+        "n_flights": 6645020
+      },
+      "test_metrics": {
+        "mae": 23.546698960581168,
+        "rmse": 58.242147348211546,
+        "p90_abs_err": 45.694135284423844,
+        "f1_delay_gt15": 0.007432810234347614,
+        "n_flights": 6284670
+      },
+      "provenance": {
+        "source": "https://github.com/Flnny/Delay-data/blob/main/exp/Chain_exp/LSTM.ipynb",
+        "grouping": "carrier/flight_number/date, not verified aircraft chains",
+        "inputs": "schedule features and frozen entity embeddings; no weather or realized outcomes",
+        "task": "arrival-delay regression, not original classification",
+        "paper_reproduction": false,
+        "training": {
+          "seed": 42,
+          "epochs": 15,
+          "snapshots_per_batch": 24,
+          "max_flights_per_batch": 8192,
+          "lr": 0.0015,
+          "weight_decay": 0.0001,
+          "loss": "huber",
+          "huber_delta": 15.0,
+          "use_amp": true,
+          "patience": 4,
+          "grad_clip": 2.0,
+          "num_workers": 2,
+          "catboost_loss": "MAE"
+        },
+        "data_dir": "data/processed_60m"
+      },
+      "best_epoch": 1,
+      "num_params": 19849
+    }
+  ],
+  "pending": [
+    "sgdan_flightnumber_adapter (training)",
+    "rf_matched_hist (paused)"
+  ],
+  "comparison_limit": "No local full-model predictions; no paired confidence intervals computed"
+}

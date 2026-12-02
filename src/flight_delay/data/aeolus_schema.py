@@ -185,6 +185,7 @@ class RawFlightRecords:
     weather: Optional[np.ndarray] = None        # float32 (N, 3 or 6) if weather enabled
     date_ymd: Optional[np.ndarray] = None       # int32 YYYYMMDD (N,)
     audit_stats: Optional[Dict[str, object]] = None
+    flight_number: Optional[np.ndarray] = None  # schedule-only identifier for chain baselines
 
     @property
     def num_flights(self) -> int:
@@ -568,6 +569,8 @@ def load_aeolus_csv(
         weather=weather,
         date_ymd=date_ymd[keep],
         audit_stats=audit_stats,
+        flight_number=(df["OP_CARRIER_FL_NUM"].astype(str).to_numpy()[keep]
+                       if "OP_CARRIER_FL_NUM" in df else None),
     )
 
 

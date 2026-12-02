@@ -101,6 +101,29 @@ test_metrics, y_pred_test, y_true_test, weeks = evaluate_model(my_model, test_ds
 ### C. For Tabular Baselines (XGBoost / LightGBM / Random Forest)
 Use `train_ds.flight_carrier_id`, `flight_origin_id`, `flight_dest_id` (as **categorical features**, not floats!) concatenated with `flight_num_feats` `(N, 10)` and `flight_hist_feats` `(N, 30)`. Train on `train_ds.flight_target`, early-stop on `(val_ds, val_ds.flight_target_raw)`, and predict on `test_ds`.
 
+#### Local random forest control
+
+`scripts/run_rf_baseline.py` trains a matched-history RF control on all 2022
+flights, with train-only one-hot categories, squared-error loss, and training
+targets clipped to `[-60, 360]`. Defaults: 100 trees, depth 20, minimum leaf size
+20, seed 42, four CPU workers. These are fixed settings, not a validation search.
+This is a project adaptation, **not a reproduction of Sun et al.'s RF**.
+Full-data CPU fitting can take substantial time. Validation/test targets remain
+unclipped, and predictions cover every cached flight.
+
+```bash
+.venv/bin/python -u scripts/run_rf_baseline.py
+.venv/bin/python scripts/evaluate_external_preds.py \
+    --name rf_matched_hist \
+    --test-preds runs/external/rf/rf_test_preds.npy \
+    --val-preds runs/external/rf/rf_val_preds.npy \
+    --order raw_npz
+```
+
+The output directory contains a reusable `model.joblib`, configuration and
+predictions. Rerunning reuses a matching checkpoint; use a different output
+directory for different settings. Only load checkpoints from trusted sources.
+
 ---
 
 ## 3. Standardized Evaluation & Submission Back to Team Results

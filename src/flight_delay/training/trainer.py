@@ -15,6 +15,17 @@ from flight_delay.data.dataset import SnapshotFlightDataset
 from flight_delay.training.metrics import compute_regression_metrics
 
 
+def resolve_device(name: str = "auto") -> torch.device:
+    """Prefer CUDA, then Apple's Metal backend, then CPU."""
+    if name == "auto":
+        name = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    if name == "mps" and not torch.backends.mps.is_available():
+        raise RuntimeError("MPS is unavailable in this process; on macOS check GPU sandbox access")
+    if name == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is unavailable")
+    return torch.device(name)
+
+
 def set_seed(seed: int) -> None:
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -96,7 +107,7 @@ def train_neural_model(
     """Train a neural model with AMP, cosine LR schedule, and val-MAE early stopping."""
     set_seed(cfg.seed)
     if device is None:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        device = resolve_device()
 
     save_dir.mkdir(parents=True, exist_ok=True)
     model = model.to(device)
