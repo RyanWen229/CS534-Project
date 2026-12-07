@@ -278,32 +278,29 @@ def build_split_tensors(
                 np.add.at(ovd_sum, (b_cur[active], c_ovd[active]), (boundary_utc[active] - s_utc[active]))
 
     # Compute normalized/scaled cell features per bin
-    eps = 1e-6
+    cell_bins = np.empty((num_bins, num_cells, 12), dtype=np.float16)
     arr_mean = np.where(arr_cnt > 0, arr_sum / np.maximum(arr_cnt, 1.0), 0.0)
     arr_var = np.where(arr_cnt > 1, np.maximum(arr_sq / np.maximum(arr_cnt, 1.0) - arr_mean**2, 0.0), 0.0)
-    arr_std = np.sqrt(arr_var)
+    cell_bins[..., 0] = arr_mean / 30.0
+    cell_bins[..., 1] = np.sqrt(arr_var) / 30.0
+    cell_bins[..., 4] = np.log1p(arr_cnt)
+    cell_bins[..., 9] = arr_cnt > 0
+    del arr_sum, arr_sq, arr_cnt, arr_mean, arr_var
 
     dep_mean = np.where(dep_cnt > 0, dep_sum / np.maximum(dep_cnt, 1.0), 0.0)
     dep_var = np.where(dep_cnt > 1, np.maximum(dep_sq / np.maximum(dep_cnt, 1.0) - dep_mean**2, 0.0), 0.0)
-    dep_std = np.sqrt(dep_var)
+    cell_bins[..., 2] = dep_mean / 30.0
+    cell_bins[..., 3] = np.sqrt(dep_var) / 30.0
+    cell_bins[..., 5] = np.log1p(dep_cnt)
+    cell_bins[..., 10] = dep_cnt > 0
+    del dep_sum, dep_sq, dep_cnt, dep_mean, dep_var
 
     ovd_mean = np.where(ovd_cnt > 0, ovd_sum / np.maximum(ovd_cnt, 1.0), 0.0)
-
-    # Scale delay minutes by 1/30.0 so inputs are O(1) for neural nets
-    cell_bins = np.stack([
-        (arr_mean / 30.0),
-        (arr_std / 30.0),
-        (dep_mean / 30.0),
-        (dep_std / 30.0),
-        np.log1p(arr_cnt),
-        np.log1p(dep_cnt),
-        np.log1p(sched_cnt),
-        np.log1p(ovd_cnt),
-        (ovd_mean / 60.0),
-        (arr_cnt > 0).astype(np.float32),
-        (dep_cnt > 0).astype(np.float32),
-        (ovd_cnt > 0).astype(np.float32),
-    ], axis=-1).astype(np.float16)
+    cell_bins[..., 6] = np.log1p(sched_cnt)
+    cell_bins[..., 7] = np.log1p(ovd_cnt)
+    cell_bins[..., 8] = ovd_mean / 60.0
+    cell_bins[..., 11] = ovd_cnt > 0
+    del sched_cnt, ovd_cnt, ovd_sum, ovd_mean
 
     # Filter eligible target flights: known carrier/origin/dest, valid ARR_DELAY, valid lookback
     cutoff_utc = records.sched_dep_utc - float(cfg.cutoff_minutes)
@@ -408,21 +405,21 @@ def _extract_matched_history_summaries(
 ) -> np.ndarray:
     """Compute matched causal history summary features (origin cell, dest cell, origin airport,
     dest airport, airline) over [snap - K, ..., snap - 1] for CatBoost/MLP baselines."""
-    T, C, F = cell_bins.shape
+    T, C, _ = cell_bins.shape
     # Select 6 core summary channels: arr_mean, dep_mean, log_arr_cnt, log_dep_cnt, log_ovd_cnt, ovd_mean
     sel = [0, 2, 4, 5, 7, 8]
-    x = cell_bins[:, :, sel].astype(np.float32)  # (T, C, 6)
-
-    # Fast causal rolling mean over preceding k_look bins via cumsum:
-    # roll[t] = mean(x[t - k_look : t]) for t >= k_look
-    csum = np.zeros((T + 1, C, len(sel)), dtype=np.float32)
-    csum[1:] = np.cumsum(x, axis=0)
     roll_cell = np.zeros((T, C, len(sel)), dtype=np.float32)
-    roll_cell[k_look:] = (csum[k_look:T] - csum[0 : T - k_look]) / float(k_look)
+    # Accumulate one channel at a time to bound temporary memory on finer grids.
+    csum = np.zeros((T, C), dtype=np.float32)
+    for output_channel, cell_channel in enumerate(sel):
+        np.cumsum(cell_bins[:-1, :, cell_channel], axis=0, dtype=np.float32, out=csum[1:])
+        rolling = roll_cell[k_look:, :, output_channel]
+        np.subtract(csum[k_look:], csum[:T - k_look], out=rolling)
+        rolling /= float(k_look)
+    del csum
 
     # Airport-level rolling means (average over active cells at each airport)
     roll_apt = np.zeros((T, vocab.num_airports, len(sel)), dtype=np.float32)
-    apt_deg = np.maximum(np.bincount(vocab.cell_airport_ids, minlength=vocab.num_airports), 1).astype(np.float32)
     for aid in range(vocab.num_airports):
         m = vocab.cell_airport_ids == aid
         if np.any(m):

@@ -66,10 +66,13 @@ def main() -> None:
     if args.synthetic:
         print("[prepare] Generating synthetic Aeolus splits (2022/2023/2024)...")
         days = args.max_days or 10
-        tr_rec = generate_synthetic_aeolus(2022, num_days=days, seed=cfg.training.seed, use_weather=(w_mode != "none"))
-        va_rec = generate_synthetic_aeolus(2023, num_days=days, seed=cfg.training.seed + 1, use_weather=(w_mode != "none"))
-        te_rec = generate_synthetic_aeolus(2024, num_days=days, seed=cfg.training.seed + 2, use_weather=(w_mode != "none"))
         cfg.data.min_cell_flights = 5
+
+        def load_split(year, seed_offset):
+            return generate_synthetic_aeolus(
+                year, num_days=days, seed=cfg.training.seed + seed_offset,
+                use_weather=(w_mode != "none"),
+            )
     else:
         if args.raw_dir is None:
             raise ValueError("Provide --raw-dir pointing to Aeolus CSVs or pass --synthetic.")
@@ -85,26 +88,17 @@ def main() -> None:
             f"[prepare] Loading {tr_path.name}, {va_path.name}, {te_path.name} "
             f"(bin={cfg.data.bin_minutes}m, K={cfg.data.lookback_bins}, weather={w_mode}, audit={cfg.data.audit_clocks}) ..."
         )
-        tr_rec = load_aeolus_csv(
-            tr_path, weather_mode=w_mode, max_days=args.max_days,
-            openflights_path=cfg.data.openflights_path, audit_clocks=cfg.data.audit_clocks,
-        )
-        va_rec = load_aeolus_csv(
-            va_path, weather_mode=w_mode, max_days=args.max_days,
-            openflights_path=cfg.data.openflights_path, audit_clocks=cfg.data.audit_clocks,
-        )
-        te_rec = load_aeolus_csv(
-            te_path, weather_mode=w_mode, max_days=args.max_days,
-            openflights_path=cfg.data.openflights_path, audit_clocks=cfg.data.audit_clocks,
-        )
+        def load_split(year, _seed_offset):
+            return load_aeolus_csv(
+                raw_dir / f"flight_with_weather_{year}.csv", weather_mode=w_mode,
+                max_days=args.max_days, openflights_path=cfg.data.openflights_path,
+                audit_clocks=cfg.data.audit_clocks,
+            )
 
-    print(
-        f"[prepare] Loaded flights: train={tr_rec.num_flights:,}, "
-        f"val={va_rec.num_flights:,}, test={te_rec.num_flights:,}"
-    )
+    rec = load_split(cfg.data.train_year, 0)
 
     # 1. Fit frozen vocabularies strictly on training year (2022)
-    vocab = fit_entity_vocab(tr_rec, min_cell_flights=cfg.data.min_cell_flights)
+    vocab = fit_entity_vocab(rec, min_cell_flights=cfg.data.min_cell_flights)
     vocab.save(out_dir / "vocab.json")
     print(
         f"[prepare] Vocab fitted on {cfg.data.train_year}: "
@@ -112,7 +106,7 @@ def main() -> None:
     )
 
     # 2. Build frozen Dual Graphs (G_apt + G_flow) + Hierarchy maps strictly on training year (2022)
-    graphs = build_dual_graphs(tr_rec, vocab, cfg.graph)
+    graphs = build_dual_graphs(rec, vocab, cfg.graph)
     graphs.save(out_dir / "dual_graphs.npz")
     print(
         f"[prepare] Built frozen graphs: "
@@ -122,12 +116,14 @@ def main() -> None:
 
     # 3. Build strictly causal snapshot tensors for each split
     split_summaries = {}
-    for name, rec, is_tr in [
-        (f"train_{cfg.data.train_year}", tr_rec, True),
-        (f"val_{cfg.data.val_year}", va_rec, False),
-        (f"test_{cfg.data.test_year}", te_rec, False),
-    ]:
-        tensors = build_split_tensors(rec, vocab, cfg.data, is_train=is_tr)
+    for seed_offset, (split, year) in enumerate((
+        ("train", cfg.data.train_year), ("val", cfg.data.val_year), ("test", cfg.data.test_year),
+    )):
+        name = f"{split}_{year}"
+        if split != "train":
+            rec = load_split(year, seed_offset)
+        print(f"[prepare] Building {name} ({rec.num_flights:,} audited flights) ...", flush=True)
+        tensors = build_split_tensors(rec, vocab, cfg.data, is_train=split == "train")
         save_path = out_dir / f"{name}.npz"
         np.savez_compressed(save_path, **tensors)
         split_summaries[name] = {
@@ -143,6 +139,7 @@ def main() -> None:
             f"[prepare] Saved {save_path.name}: "
             f"bins={tensors['cell_bins'].shape}, eligible_flights={len(tensors['flight_target']):,}"
         )
+        del rec, tensors
 
     meta_report = {
         "bin_minutes": cfg.data.bin_minutes,

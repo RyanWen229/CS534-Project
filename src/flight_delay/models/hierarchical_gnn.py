@@ -118,11 +118,13 @@ class HierarchicalBottomUpPool(nn.Module):
     without self-leakage (matching spotlight's 'Other carriers, same airport').
     """
 
-    def __init__(self, hidden_dim: int) -> None:
+    def __init__(self, hidden_dim: int, weighted: bool = True) -> None:
         super().__init__()
-        self.score_proj = nn.Linear(hidden_dim, hidden_dim)
-        self.score_vec = nn.Linear(hidden_dim, 1, bias=False)
-        self.vol_scale = nn.Parameter(torch.tensor(0.25))
+        self.weighted = weighted
+        if weighted:
+            self.score_proj = nn.Linear(hidden_dim, hidden_dim)
+            self.score_vec = nn.Linear(hidden_dim, 1, bias=False)
+            self.vol_scale = nn.Parameter(torch.tensor(0.25))
 
     def forward(
         self,
@@ -134,24 +136,19 @@ class HierarchicalBottomUpPool(nn.Module):
         active_mask: Optional[torch.Tensor] = None,  # (B, V) bool
     ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
         B, V, d = z.shape
-        # Raw attention logits per cell
-        logits = self.score_vec(torch.tanh(self.score_proj(z))).squeeze(-1)  # (B, V)
-        logits = logits + self.vol_scale * cell_log_vol.unsqueeze(0)
-
-        # Segment softmax over cells sharing the same parent_id
         idx = parent_ids.view(1, V).expand(B, V)
-        logits_f32 = logits.float()
-        if active_mask is not None:
-            active_f = active_mask.float()
-            logits_f32 = logits_f32.masked_fill(~active_mask, -1e4)
+        if self.weighted:
+            logits = self.score_vec(torch.tanh(self.score_proj(z))).squeeze(-1)
+            logits = (logits + self.vol_scale * cell_log_vol.unsqueeze(0)).float()
+            if active_mask is not None:
+                logits = logits.masked_fill(~active_mask, -1e4)
+            max_p = torch.full((B, num_parents), -1e9, device=z.device, dtype=torch.float32)
+            max_p.scatter_reduce_(1, idx, logits, reduce="amax", include_self=True)
+            w_unnorm = torch.exp((logits - max_p.gather(1, idx)).clamp(-30.0, 0.0))
         else:
-            active_f = None
-
-        max_p = torch.full((B, num_parents), -1e9, device=z.device, dtype=torch.float32)
-        max_p.scatter_reduce_(1, idx, logits_f32, reduce="amax", include_self=True)
-        w_unnorm = torch.exp((logits_f32 - max_p.gather(1, idx)).clamp(-30.0, 0.0))
-        if active_f is not None:
-            w_unnorm = w_unnorm * active_f
+            w_unnorm = z.new_ones((B, V), dtype=torch.float32)
+        if active_mask is not None:
+            w_unnorm = w_unnorm * active_mask
 
         sum_w = torch.zeros((B, num_parents), device=z.device, dtype=torch.float32)
         sum_w.scatter_add_(1, idx, w_unnorm)
@@ -179,7 +176,8 @@ class HierarchicalBottomUpPool(nn.Module):
 class HierDualFlightNet(nn.Module):
     """3-Level Hierarchical Dual-Graph Spatio-Temporal Network for Flight-Delay Prediction."""
 
-    VALID_MODES = ("full", "airport_only", "airline_only", "flat_cell", "no_graph", "rewired_graph")
+    COMPONENT_MODES = ("full_no_gate", "full_mean_pool", "full_no_loo", "full_no_flow_gnn")
+    VALID_MODES = ("full", "airport_only", "airline_only", "flat_cell", "no_graph", "rewired_graph") + COMPONENT_MODES
 
     def __init__(
         self,
@@ -237,27 +235,33 @@ class HierDualFlightNet(nn.Module):
             dropout=cfg.dropout,
         )
 
-        self.use_apt = self.mode in ("full", "airport_only", "rewired_graph")
-        self.use_air = self.mode in ("full", "airline_only", "rewired_graph")
+        dual_graph = self.mode in ("full", "rewired_graph") + self.COMPONENT_MODES
+        self.use_apt = dual_graph or self.mode == "airport_only"
+        self.use_air = dual_graph or self.mode == "airline_only"
+        self.use_gates = self.mode != "full_no_gate"
+        self.use_loo = self.mode != "full_no_loo"
+        weighted_pool = self.mode != "full_mean_pool"
 
         # Only instantiate modules active in this ablation mode for accurate parameter accounting
         if self.use_apt:
-            self.apt_pool = HierarchicalBottomUpPool(d)
+            self.apt_pool = HierarchicalBottomUpPool(d, weighted_pool)
             self.apt_gnn_layers = nn.ModuleList([
                 BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
                 for _ in range(cfg.gnn_layers)
             ])
-            self.apt_context_proj = nn.Linear(d * 2, d)
-            self.gate_apt = nn.Linear(d * 2, d)
+            self.apt_context_proj = nn.Linear(d * (2 if self.use_loo else 1), d)
+            if self.use_gates:
+                self.gate_apt = nn.Linear(d * 2, d)
 
         if self.use_air:
-            self.air_pool = HierarchicalBottomUpPool(d)
+            self.air_pool = HierarchicalBottomUpPool(d, weighted_pool)
             self.flow_gnn_layers = nn.ModuleList([
                 BatchedEdgeGATLayer(d, num_heads=cfg.num_heads, edge_dim=3, dropout=cfg.dropout)
-                for _ in range(cfg.gnn_layers)
+                for _ in range(cfg.gnn_layers if self.mode != "full_no_flow_gnn" else 0)
             ])
             self.air_context_proj = nn.Linear(d * 2, d)
-            self.gate_air = nn.Linear(d * 2, d)
+            if self.use_gates:
+                self.gate_air = nn.Linear(d * 2, d)
 
         if self.use_apt or self.use_air:
             self.cell_norm = nn.LayerNorm(d)
@@ -336,12 +340,13 @@ class HierDualFlightNet(nn.Module):
         if self.use_apt:
             s_apt, loo_apt = self.apt_pool(
                 z, self.cell_airport_ids, self.cell_log_volume,
-                self.num_airports, return_leave_one_out=True, active_mask=active_mask,
+                self.num_airports, return_leave_one_out=self.use_loo, active_mask=active_mask,
             )
             for layer in self.apt_gnn_layers:
                 s_apt = layer(s_apt, self.apt_edge_index, self.apt_edge_attr)
             s_apt_bcast = s_apt[:, self.cell_airport_ids, :]
-            u_apt = self.apt_context_proj(torch.cat([loo_apt, s_apt_bcast], dim=-1))
+            apt_context = torch.cat([loo_apt, s_apt_bcast], dim=-1) if loo_apt is not None else s_apt_bcast
+            u_apt = self.apt_context_proj(apt_context)
         else:
             s_apt = zero_apt
             u_apt = torch.zeros_like(z)
@@ -365,12 +370,16 @@ class HierDualFlightNet(nn.Module):
         delta = torch.zeros_like(z)
         g_apt_mean = zero_g
         g_air_mean = zero_g
-        if self.use_apt:
+        if not self.use_gates:
+            delta = u_apt + u_air
+            if return_gates:
+                g_apt_mean = g_air_mean = torch.ones_like(zero_g)
+        if self.use_apt and self.use_gates:
             g_apt = torch.sigmoid(self.gate_apt(torch.cat([z, u_apt], dim=-1)))
             delta = delta + g_apt * u_apt
             if return_gates:
                 g_apt_mean = g_apt.float().mean(dim=-1)
-        if self.use_air:
+        if self.use_air and self.use_gates:
             g_air = torch.sigmoid(self.gate_air(torch.cat([z, u_air], dim=-1)))
             delta = delta + g_air * u_air
             if return_gates:

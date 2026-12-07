@@ -138,6 +138,12 @@ excluded from Git.
 
 ## Exact Scripts & Commands Used to Run Everything
 
+The [final report](final_report.pdf) and [supplemental results CSV](reports/final_report_experiments.csv)
+include the 15 GPU runs for the component ablations and time-window sweep. With raw Aeolus files
+under `data/raw/`, run `python scripts/run_final_report_experiments.py` to reproduce the supplemental
+GPU jobs and `python scripts/collect_final_report_measurements.py` to regenerate the report tables and CSV.
+The supplemental wall-clock measurements include temperature-triggered cooling pauses.
+
 The original benchmark results and figures use the commands below (tested on Python 3.11 + CUDA PyTorch on an RTX 4090 GPU; on Windows PowerShell set `$env:PYTHONPATH="src"` before each command). The additional local adapters use the separate commands and hardware documented in [`docs/paper_baselines.md`](docs/paper_baselines.md).
 
 ### 1. Environment Setup & Unit-Test Verification

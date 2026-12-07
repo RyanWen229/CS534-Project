@@ -125,6 +125,8 @@ def train_neural_model(
     ckpt_path = save_dir / f"{run_name}_best.pt"
 
     for epoch in range(1, cfg.epochs + 1):
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(device)
         t0 = time.perf_counter()
         model.train()
         total_loss = 0.0
@@ -156,6 +158,8 @@ def train_neural_model(
 
         scheduler.step()
         train_loss = total_loss / max(total_flights, 1)
+        training_seconds = time.perf_counter() - t0
+        peak_gpu_bytes = torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
         val_metrics, _, _, _ = evaluate_model(
             model, val_ds, device,
             snapshots_per_batch=cfg.snapshots_per_batch,
@@ -169,6 +173,8 @@ def train_neural_model(
             "val_mae": val_metrics["mae"],
             "val_rmse": val_metrics["rmse"],
             "seconds": elapsed,
+            "training_seconds": training_seconds,
+            "peak_training_gpu_bytes": peak_gpu_bytes,
         }
         history.append(rec)
         print(

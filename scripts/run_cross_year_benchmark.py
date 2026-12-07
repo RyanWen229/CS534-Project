@@ -26,6 +26,7 @@ import torch
 from flight_delay.config import load_config
 from flight_delay.data.dataset import SnapshotFlightDataset
 from flight_delay.data.graph_builder import DualGraphBundle
+from flight_delay.data.preprocessing import EntityVocab
 from flight_delay.models.baselines import (
     AirportSTPNBaseline,
     TabularMLPBaseline,
@@ -126,17 +127,19 @@ def main() -> None:
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--data-dir", type=str, default="data/processed_60m")
     parser.add_argument("--save-dir", type=str, default="runs/cross_year_60m")
+    parser.add_argument("--snapshots-per-batch", type=int, help="Override GPU batch size")
     parser.add_argument(
         "--suite",
         type=str,
         default="main",
-        choices=["main", "design", "multiseed", "main+design", "compact"],
+        choices=["main", "design", "multiseed", "main+design", "compact", "components"],
     )
     parser.add_argument("--only", nargs="+", default=None, help="Run only specific run_names from selected suite")
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--patience", type=int, default=4)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
+    torch.set_num_threads(2)
 
     cfg = load_config(args.config)
     data_dir = Path(args.data_dir)
@@ -148,6 +151,8 @@ def main() -> None:
         pr = json.loads(prep_path.read_text(encoding="utf-8"))
         if "lookback_bins" in pr:
             cfg.data.lookback_bins = int(pr["lookback_bins"])
+    if args.snapshots_per_batch is not None and args.snapshots_per_batch < 1:
+        parser.error("--snapshots-per-batch must be positive")
 
     if args.suite == "main":
         specs = default_main_suite(args.epochs, args.patience)
@@ -157,6 +162,11 @@ def main() -> None:
         specs = multiseed_suite(args.epochs, args.patience)
     elif args.suite == "main+design":
         specs = default_main_suite(args.epochs, args.patience) + design_ablation_suite(args.epochs, args.patience)
+    elif args.suite == "components":
+        specs = [
+            RunSpec(mode, mode, epochs=args.epochs, patience=args.patience)
+            for mode in HierDualFlightNet.COMPONENT_MODES
+        ]
     else:
         # Compact suite for 30m / weather ablations
         specs = [
@@ -169,7 +179,16 @@ def main() -> None:
 
     if args.only:
         wanted = set(args.only)
+        unknown = wanted.difference(spec.run_name for spec in specs)
+        if unknown:
+            parser.error(f"Run names outside the selected suite: {', '.join(sorted(unknown))}")
         specs = [s for s in specs if s.run_name in wanted]
+
+    if args.snapshots_per_batch is not None:
+        for spec in specs:
+            spec.snapshots_per_batch = args.snapshots_per_batch
+            if spec.model == "flat_cell":
+                spec.snapshots_per_batch = min(spec.snapshots_per_batch, 4)
 
     pending = [s for s in specs if args.force or not (save_dir / f"{s.run_name}_test_metrics.json").exists()]
     if not pending:
@@ -195,6 +214,18 @@ def main() -> None:
         target_clip=None,
     )
     save_test_meta(save_dir, test_ds)
+    vocab = EntityVocab.load(data_dir / "vocab.json")
+    dates = test_ds.flight_date_ymd
+    case_masks = {
+        "crowdstrike_delta": (
+            (dates >= 20240719) & (dates <= 20240723)
+            & (test_ds.flight_carrier_id == vocab.carrier_to_id.get("DL", -2))
+        ),
+        "dfw_storm": (
+            (dates == 20241224)
+            & (test_ds.flight_origin_id == vocab.airport_to_id.get("DFW", -2))
+        ),
+    }
     print(
         f"[benchmark] Loaded in {time.perf_counter()-t_load:.1f}s | "
         f"train={train_ds.num_flights:,} | val={val_ds.num_flights:,} | test={test_ds.num_flights:,}",
@@ -301,6 +332,7 @@ def main() -> None:
         )
 
         want_gates = spec.save_gates and isinstance(model, HierDualFlightNet)
+        inference_start = time.perf_counter()
         eval_res = evaluate_model(
             model, test_ds, device,
             snapshots_per_batch=spec.snapshots_per_batch,
@@ -308,6 +340,7 @@ def main() -> None:
             use_amp=run_cfg.training.use_amp,
             return_gates=want_gates,
         )
+        evaluation_seconds = time.perf_counter() - inference_start
         if want_gates:
             tm, te_p, _, _, gates = eval_res
         else:
@@ -315,6 +348,10 @@ def main() -> None:
             gates = None
 
         save_preds_fast(save_dir, spec.run_name, test_ds, te_p, gates=gates)
+        case_metrics = {
+            name: compute_regression_metrics(test_ds.flight_target_raw[mask], te_p[mask])
+            for name, mask in case_masks.items() if mask.any()
+        }
         out = {
             "run_name": spec.run_name,
             "model": spec.model,
@@ -325,6 +362,11 @@ def main() -> None:
             "best_epoch": summary["best_epoch"],
             "val_metrics": summary["best_val_metrics"],
             "test_metrics": tm,
+            "disruption_case_metrics": case_metrics,
+            "device": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device),
+            "snapshots_per_batch": spec.snapshots_per_batch,
+            "lookback_bins": cfg.data.lookback_bins,
+            "evaluation_seconds": evaluation_seconds,
             "seconds": round(time.perf_counter() - t0, 2),
         }
         (save_dir / f"{spec.run_name}_test_metrics.json").write_text(json.dumps(out, indent=2), encoding="utf-8")

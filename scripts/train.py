@@ -23,12 +23,7 @@ from flight_delay.training.trainer import evaluate_model, train_neural_model, se
 
 
 ALL_MODELS = [
-    "full",
-    "airport_only",
-    "airline_only",
-    "flat_cell",
-    "no_graph",
-    "rewired_graph",
+    *HierDualFlightNet.VALID_MODES,
     "stpn_airport",
     "mlp",
     "catboost",
