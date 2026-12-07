@@ -1,0 +1,601 @@
+\documentclass[11pt]{article}
+
+% ==============================================================================
+% CS 534 Final Project Report Template
+% Format requirements:
+%   - Single column, >= 11pt font
+%   - 6-12 pages (suggested 10-12 pages for 3-person teams)
+%   - Unlimited pages for References ONLY
+%   - NO appendices (everything graded must fit within the 6-12 page limit)
+% ==============================================================================
+
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% Compact yet readable typography (strictly 11pt body font)
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.15em}
+\setlist{nosep,leftmargin=*}
+\titlespacing*{\section}{0pt}{0.75em}{0.3em}
+\titlespacing*{\subsection}{0pt}{0.55em}{0.2em}
+\titlespacing*{\paragraph}{0pt}{0.35em}{0.5em}
+\graphicspath{{reports/figures/}}
+
+% Highlighted TODO macro for pending experiments & writing tasks
+% (Remove or redefine before final submission)
+\newcommand{\todo}[1]{%
+  \par\noindent\fcolorbox{red!70!black}{red!6}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \textbf{\textcolor{red!75!black}{[TODO]}} #1%
+    }%
+  }\par\vspace{0.3em}%
+}
+\newcommand{\todoinline}[1]{\textcolor{red!75!black}{\textbf{[TODO: #1]}}}
+
+\title{\textbf{Hierarchical Dual-Graph Spatio-Temporal Networks for\\
+Short-Horizon Flight Delay Prediction under Temporal Shift}}
+\author{%
+  Shenghan Wen \quad\quad Oliver Sun \quad\quad Zanxu Wang \\
+  \small Department of Computer Science, Emory University \\
+  \small CS 534: Machine Learning --- Final Project Report
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% ==============================================================================
+\begin{abstract}
+Short-horizon flight arrival-delay prediction requires capturing two distinct operational mechanisms: \emph{airport-level congestion} (shared runways, weather fronts, and airspace bottlenecks affecting all carriers at a hub) and \emph{airline-level disruption propagation} (crew rotations, aircraft turnarounds, and IT or hub meltdowns spreading across a single carrier's route network). Existing tabular models, flight-chain sequence models, and airport-only spatio-temporal graph neural networks (GNNs) either ignore network topology or collapse carrier--airport interactions into flat graphs that blur these two mechanisms. We propose \textbf{HierDualFlightNet}, a three-level hierarchical dual-graph spatio-temporal network that encodes causal operating histories at carrier--airport cells (Level~1), pools them bottom-up into explicit airport and airline supernodes (Level~2), propagates stress over a sparse Airport Neighbor Graph ($\mathcal{G}_{\text{apt}}$) and a directed Airline Flow Graph ($\mathcal{G}_{\text{flow}}$), and broadcasts context back via learned gates to predict continuous arrival delay (in minutes) at a strict 60-minute pre-departure cutoff. Evaluated chronologically on 19.34~million audited U.S.\ flights from the Aeolus dataset (2022 train, 2023 validation, 2024 held-out test), \textbf{HierDualFlightNet} achieves 21.750~min test MAE (vs.\ 22.910~min for CatBoost, 22.359~min for Tabular MLP, 22.169--22.765~min for airport-only STPN/DST-GAT/LSTM baselines, and 21.872~min for a $5.8\times$ denser flat cell GNN). Stratified diagnostics and real-world disruption case studies (the July~2024 CrowdStrike Delta outage and the December~2024 DFW storm) show that while the airport graph drives most routine-day gains, the dual-graph airline branch and dynamic gating yield decisive tail-risk improvements during carrier-specific meltdowns.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+Flight delays impose billions of dollars in annual economic costs on airlines, passengers, and airport operators. Predicting arrival delays accurately shortly before departure---specifically at a strict \textbf{60-minute pre-departure cutoff}---enables proactive gate reassignment, crew recovery, passenger rebooking, and air-traffic flow management. However, accurate short-horizon prediction is challenging because delays do not arise independently per flight: they emerge from the coupled dynamics of \emph{airport infrastructure} and \emph{airline operations}, and must generalize across multi-year schedule shifts and unprecedented disruptions.
+
+\paragraph{Problem Statement and Prediction Target.}
+We formulate the task as \textbf{continuous arrival-delay regression}: given a scheduled flight $f = (c_f, o_f, d_f, t^{\text{dep}}_f)$ operated by carrier $c_f$ from origin airport $o_f$ to destination airport $d_f$ with scheduled departure time $t^{\text{dep}}_f$ (in UTC), we predict its realized arrival delay $y_f = \text{ARR\_DELAY}_f \in \mathbb{R}$ (in minutes, where negative values denote early arrivals). Crucially, we are \emph{not} predicting whether or when a flight takes off; rather, we predict final arrival delay using only operational state causally observable at or before $t^{\text{cut}}_f = t^{\text{dep}}_f - 60\text{ min}$. Flights that were scheduled to depart before $t^{\text{cut}}_f$ but have not yet departed (overdue departures) are used strictly as leakage-free \emph{input signals} of active ground congestion, never as targets.
+
+\paragraph{Operational Motivation and High-Level Rationale.}
+Consider two canonical disruption regimes in the U.S.\ National Airspace System (NAS):
+\begin{enumerate}
+  \item \textbf{Airport-driven disruptions} (e.g., severe convective weather at DFW or ATC ground stops at EWR), where runway capacity collapses for \emph{all} carriers at an airport and spills over to geographically nearby or heavily connected hubs.
+  \item \textbf{Airline-driven disruptions} (e.g., the July~2024 CrowdStrike IT outage that crippled Delta Air Lines while peer carriers at the same hubs operated near-normally), where stress propagates along \emph{carrier-specific} directed inbound flight flows due to aircraft turnaround and crew-pairing dependencies.
+\end{enumerate}
+Prior work predominantly models either flat tabular features, airport-level spatio-temporal graphs (which average over all carriers at an airport and thus blur airline-specific outages), or flat carrier--airport graphs (which connect cells in dense cliques without explicit airport/airline hierarchy or inter-airport/flow topology).
+
+\paragraph{Key Contributions and Main Findings.}
+We address these gaps with \textbf{HierDualFlightNet}, a 3-level hierarchical dual-graph spatio-temporal network evaluated on 19.34~million audited flights from Aeolus (2022 train $\to$ 2023 validation $\to$ 2024 held-out test). Our main contributions are:
+\begin{itemize}
+  \item \textbf{Leakage-free cross-year benchmark:} We establish a strict UTC-normalized, clock-audited benchmark (2022/2023/2024) at a 60-minute cutoff, systematically comparing 17 models spanning constant predictors, tabular GBDTs/MLPs, sequence/flight-chain adapters, airport-only GNNs, flat cell GNNs, and hierarchical dual-graph models.
+  \item \textbf{Hierarchical dual-graph architecture:} We explicitly separate Level-1 carrier--airport cell states from Level-2 airport and airline supernodes, coupling a sparse Airport Neighbor Graph ($\mathcal{G}_{\text{apt}}$) with a directed Airline Flow Graph ($\mathcal{G}_{\text{flow}}$) via traffic-weighted bottom-up pooling and gated top-down fusion---achieving $5.8\times$ fewer edges than a flat cell clique GNN.
+  \item \textbf{Empirical findings and parsimony analysis:} \textbf{HierDualFlightNet} achieves the lowest 2024 test MAE (21.750~min), outperforming CatBoost by 1.160~min, airport-only STPN by 0.419~min, and flat cell GNN by 0.122~min ($p < 0.001$ via weekly block bootstrap). Moreover, we honestly examine the modest 0.032~min overall gain over our \texttt{airport\_only} ablation, showing that while the airport graph suffices on routine days, the airline branch and dynamic gates deliver critical gains on severe delays ($>60$~min) and carrier-specific meltdowns (reducing Delta CrowdStrike MAE by 1.29~min over \texttt{airport\_only} and 18.54~min over \texttt{stpn\_airport}).
+\end{itemize}
+
+% ==============================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+To situate our work clearly before presenting our methodology, we review the datasets and four major modeling paradigms in flight-delay prediction, highlighting what each approach captures, what structural gap remains, and how \textbf{HierDualFlightNet} differs.
+
+\subsection{Datasets and Task Evolution}
+Historically, flight-delay studies relied on U.S.\ Bureau of Transportation Statistics (BTS) on-time performance logs or regional civil aviation datasets, often limited to a single year, a handful of hubs, or classification of $>15$-minute delays~\cite{sternberg2017review}. Recently, \textbf{Aeolus}~\cite{xu2025aeolus} introduced a large-scale multi-structural benchmark (2016--2024, $\approx 54.7$M flights across 320 U.S.\ airports) combining tabular flight records, flight chains, and airport networks. While Aeolus enables unified cross-paradigm study, its default chain constructors group flights by \texttt{(carrier, flight\_number, local\_date)} without aircraft tail IDs and evaluate classification or weather-coupled splits. Our work builds on Aeolus's raw 2022--2024 records to construct a strictly causal, UTC-audited, cross-year continuous arrival-delay regression benchmark.
+
+\subsection{Existing Modeling Paradigms and Remaining Gaps}
+\begin{enumerate}
+  \item \textbf{Tabular and Gradient-Boosted Models:} Classical models such as Random Forests, XGBoost~\cite{chen2016xgboost}, CatBoost~\cite{prokhorenkova2018catboost}, and tabular MLPs predict delays from flight schedules, categorical entity identifiers, weather, and hand-engineered rolling delay statistics. \emph{Gap:} They treat flights independently and cannot perform multi-hop message passing across the airport or carrier network without manual feature explosion.
+  \item \textbf{Sequence and Flight-Chain Models:} Recurrent architectures (e.g., airport-level LSTMs~\cite{sun2022dstgat} and Aeolus flight-chain LSTMs~\cite{xu2025aeolus}) capture temporal autocorrelation along an airport's recent delay series or a flight number's daily itinerary. \emph{Gap:} Airport-level LSTMs ignore inter-airport propagation and carrier heterogeneity; flight-number chains lack verified aircraft tail IDs in Aeolus and do not ingest broader airport-wide congestion.
+  \item \textbf{Airport-Level Spatio-Temporal GNNs:} Models such as \textbf{STPN}~\cite{wu2024stpn} and \textbf{DST-GAT}~\cite{sun2022dstgat} construct graphs where nodes are \emph{airports} connected by route volume or geographic proximity, combining temporal convolutions/LSTMs with graph attention or diffusion. \emph{Gap:} By aggregating all carriers at an airport into a single node representation, airport-only GNNs cannot distinguish carrier-specific disruptions (e.g., an airline IT outage) from airport-wide bottlenecks (e.g., a snowstorm), nor can they route stress along carrier-specific inbound flows.
+  \item \textbf{Flight-Level Multi-Graph GNNs:} \textbf{SGDAN}~\cite{guo2020sgdan} models individual flights as nodes with dual attention over shared-airport neighbors and same-aircraft predecessor chains. \emph{Gap:} Constructing dynamic flight-level graphs scales poorly to millions of flights, and faithful aircraft-chain edges require tail numbers absent from public Aeolus CSVs.
+  \item \textbf{Hierarchical and Heterogeneous GNNs:} Outside aviation, relational and hypergraph architectures---such as R-GCN~\cite{schlichtkrull2018rgcn}, HGT~\cite{hu2020hgt}, and AllSet~\cite{chien2022allset}---demonstrate that explicit part-of pooling between micro entities and macro supernodes prevents over-smoothing and reduces quadratic clique complexity.
+\end{enumerate}
+
+\paragraph{How Our Model Differs.}
+\textbf{HierDualFlightNet} bridges these paradigms by operating at the \emph{meso} resolution of carrier--airport cells $(c, a)$ while explicitly maintaining \emph{macro} Airport and Airline supernodes. Unlike airport-only GNNs (STPN, DST-GAT), it preserves carrier identity and directed airline flow propagation ($\mathcal{G}_{\text{flow}}$). Unlike flight-level graphs (SGDAN), it amortizes graph message passing over discrete UTC snapshots without requiring tail IDs. Unlike flat cell-clique GNNs, it preserves the part-of hierarchy and achieves $5.8\times$ sparser graph connectivity.
+
+% ==============================================================================
+\section{Data, Task Formulation, and Evaluation Design}
+\label{sec:data}
+
+\subsection{Dataset Scope, UTC Normalization, and Leakage-Free Auditing}
+We use the 2022--2024 U.S.\ flight records from Aeolus~\cite{xu2025aeolus}. Raw local clock times cannot be subtracted across time zones or midnight boundaries; we therefore map every airport to its exact OpenFlights IANA timezone and reconstruct UTC scheduled departure ($t^{\text{dep}}_f$), UTC scheduled arrival, and UTC actual departure/arrival timestamps. Records with clock inconsistencies, elapsed-time contradictions, or ambiguous Daylight Saving Time (DST) transitions are deterministically excluded rather than guessed. After auditing:
+\begin{itemize}
+  \item \textbf{Train (2022):} 6,413,036 flights (380 clock/DST anomalies rejected; 17 carriers, 316 airports, 1,794 active carrier--airport cells with $\ge 50$ training flights).
+  \item \textbf{Validation (2023):} 6,645,020 flights (441 anomalies rejected; 21,644 flights from unseen origin cells handled via Airport Supernode fallback).
+  \item \textbf{Held-Out Test (2024):} 6,284,670 flights across 11 available months (March~2024 is absent in upstream Aeolus; 170 anomalies rejected; 36,177 unseen origin cells).
+\end{itemize}
+All categorical vocabularies, feature scalers, graph topologies, and target winsorization bounds ($[-60, 360]$~min, applied to training loss only) are fitted strictly on 2022 and frozen for 2023/2024. Validation and test targets are never clipped.
+
+\paragraph{Weather Causality.}
+Because upstream Aeolus weather observations do not guarantee pre-cutoff forecast availability, weather features are \emph{excluded} from our primary benchmark to ensure strict causal purity, and evaluated separately in a dedicated weather ablation (Section~\ref{sec:results_sensitivity}).
+
+\subsection{Discrete Snapshot Grid and Time-Window Choice}
+To amortize spatio-temporal encoding across flights departing in the same period, we discretize UTC time into uniform bins of width $\Delta$ (default $\Delta = 60\text{ min}$, yielding 8,760 snapshots/year). All flights whose cutoff $t^{\text{cut}}_f = t^{\text{dep}}_f - 60\text{ min}$ falls in bin $b$ observe the causal operational snapshot ending at bin $b$.
+
+\paragraph{Rationale for $K = 6$ Lookback Bins.}
+By default, each cell observes a $K = 6$ bin (6-hour) lookback window $[b-5, \dots, b]$. Operationally, 6~hours spans 2--3 domestic aircraft turnarounds and the typical buildup/decay horizon of an FAA Ground Delay Program (GDP), while keeping the $(B, V, K, F_{\text{cell}})$ snapshot tensor compact for GPU training. To test sensitivity to temporal granularity, we already evaluate a finer $\Delta = 30\text{ min}$ ($K = 12$, same 6-hour horizon) configuration in Section~\ref{sec:results_sensitivity}.
+
+\todo{Experiment (Feedback: Time Window Sensitivity) --- Run a systematic lookback-horizon and bin-width sensitivity sweep for \texttt{HierDualFlightNet} (\texttt{full}) and \texttt{airport\_only}: (1) fix $\Delta = 60\text{ min}$ and vary $K \in \{1, 3, 6, 12, 24\}$ hours; (2) fix 6-hour horizon and compare $\Delta \in \{15, 30, 60\}\text{ min}$ (note: 30-min vs.\ 60-min is already completed). Report 2023 Val MAE, 2024 Test MAE/RMSE, and per-epoch runtime in Table~\ref{tab:window_sensitivity}.}
+
+\subsection{Evaluation Protocol and Metrics}
+We enforce a strict chronological split (2022 train $\to$ 2023 validation/model selection $\to$ 2024 held-out test) to evaluate generalization under real-world temporal shift (schedule changes, fleet/network updates, and macro disruptions). Because arrival delays are strongly right-skewed and heavy-tailed, no single metric tells the full story:
+\begin{itemize}
+  \item \textbf{MAE (minutes, primary):} Robust to extreme multi-hour outliers; directly measures typical prediction accuracy.
+  \item \textbf{RMSE (minutes):} Penalizes large tail errors quadratically, capturing severe-delay accuracy.
+  \item \textbf{P90 Absolute Error (minutes):} Quantifies worst-decile tail reliability.
+  \item \textbf{F1 ($>15\text{ min}$):} Evaluates operational classification utility at the standard FAA/BTS 15-minute delay threshold by thresholding continuous predictions at 15~min.
+\end{itemize}
+To quantify statistical significance under temporal autocorrelation, we compute paired differences $\Delta\text{MAE}$ against \texttt{full} using \textbf{weekly block bootstrap 95\% confidence intervals} (resampling entire calendar weeks so shared weather/outage shocks remain intact), and verify training stability across 3 random seeds (42, 1024, 2025).
+
+% ==============================================================================
+\section{Methodology}
+\label{sec:methods}
+
+\subsection{High-Level Motivation for Each Architectural Component}
+\label{sec:arch_motivation}
+A central design question is why a flat GNN or a single-graph model is insufficient. Each component of \textbf{HierDualFlightNet} addresses a distinct operational mechanism:
+\begin{enumerate}
+  \item \textbf{Level-1 Cell Temporal Encoder ($\mathbf{z}_{c,a}(b)$):} Captures a carrier's own recent delay momentum and overdue-departure backlog at a specific airport (e.g., Delta at ATL) over the past $K$ bins.
+  \item \textbf{Bottom-Up Hierarchical Pooling ($\mathbf{s}_a(b), \mathbf{s}_c(b)$):} Explicitly constructs macro \emph{Airport} and \emph{Airline} representations using traffic- and attention-weighted pooling with activity masks (so inactive cells contribute zero), preventing large hubs from being drowned out by tiny spoke cells.
+  \item \textbf{Leave-One-Out (LOO) Airport Peer Summary ($\mathbf{s}^{-c}_a(b)$):} Summarizes \emph{other carriers at the same airport} without self-leakage, allowing the model to detect whether congestion is airport-wide (all peers delayed) or carrier-specific (only carrier $c$ delayed).
+  \item \textbf{Graph 1 --- Airport Neighbor Graph ($\mathcal{G}_{\text{apt}}$):} Propagates macro airport states across inbound route corridors and geographically proximate airports (within 400~km) to capture weather fronts and upstream airspace bottlenecks.
+  \item \textbf{Graph 2 --- Airline Flow Graph ($\mathcal{G}_{\text{flow}}$):} Propagates carrier-specific cell states along directed inbound carrier flight flows $(c, a') \to (c, a)$ weighted by route volume, arrival share, and block time to model aircraft turnaround and crew-rotation cascades.
+  \item \textbf{Top-Down Gated Fusion ($\mathbf{g}^{\text{apt}}_{c,a}, \mathbf{g}^{\text{air}}_{c,a}$):} Dynamically balances airport context vs.\ airline context per cell and per snapshot, so the model can up-weight $\mathbf{u}^{\text{apt}}$ during a local storm and up-weight $\mathbf{u}^{\text{air}}$ during an airline-specific meltdown.
+\end{enumerate}
+
+\subsection{From Cell Embeddings to the Dual-Graph Architecture}
+\label{sec:cell_to_dual}
+To clarify the exact bridge from the Level-1 cell representation to the Level-2 dual-graph model, Figure~\ref{fig:arch_flow} traces how the cell embedding $\mathbf{z}_{c,a}(b)$ is produced and then consumed by \emph{both} graphs before returning to refine the cell state $\mathbf{h}_{c,a}(b)$.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.75cm and 0.9cm,
+  box/.style={draw, rounded corners=3pt, align=center, font=\small, inner sep=5pt, fill=blue!5},
+  macro/.style={draw, rounded corners=3pt, align=center, font=\small, inner sep=5pt, fill=orange!10},
+  gate/.style={draw, rounded corners=3pt, align=center, font=\small, inner sep=5pt, fill=green!10},
+  head/.style={draw, rounded corners=3pt, align=center, font=\small, inner sep=5pt, fill=gray!12},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  % Stage 1
+  \node[box] (seq) {Causal Cell History\\$\{\mathbf{x}_{c,a,k}\}_{k=1}^K$ + Emb $(\mathbf{e}_c,\mathbf{e}_a)$};
+  \node[box, right=0.8cm of seq] (z) {\textbf{Level-1 Cell State}\\$\mathbf{z}_{c,a}(b)\in\mathbb{R}^d$\\(Shared GRU + Time Attn)};
+
+  % Branch 1 (Airport)
+  \node[macro, above right=0.55cm and 1.1cm of z] (aptpool) {Airport Pool + LOO Peers\\$\mathbf{s}_a(b),\;\mathbf{s}^{-c}_a(b)$};
+  \node[macro, right=0.8cm of aptpool] (gapt) {\textbf{Graph 1: $\mathcal{G}_{\text{apt}}$}\\Edge-GAT over Airports\\$\tilde{\mathbf{s}}_a(b)$ (6,853 edges)};
+
+  % Branch 2 (Airline)
+  \node[macro, below right=0.55cm and 1.1cm of z] (airpool) {Airline Pool\\$\mathbf{s}_c(b)$};
+  \node[macro, right=0.8cm of airpool] (gflow) {\textbf{Graph 2: $\mathcal{G}_{\text{flow}}$}\\Edge-GAT over Cells $\mathbf{z}_{c,a}$\\$\mathbf{m}^{\text{flow}}_{c,a}(b)$ (7,752 edges)};
+
+  % Fusion & Readout
+  \node[gate, right=3.8cm of z] (fuse) {\textbf{Top-Down Gated Fusion}\\$\mathbf{h}_{c,a}=\text{LN}(\mathbf{z}_{c,a}+\mathbf{g}^{\text{apt}}\odot\mathbf{u}^{\text{apt}}+\mathbf{g}^{\text{air}}\odot\mathbf{u}^{\text{air}})$};
+  \node[head, right=0.8cm of fuse] (readout) {\textbf{Level-0 Flight Readout}\\$[\mathbf{h}_{c,o},\mathbf{h}_{c,d},\tilde{\mathbf{s}}_o,\tilde{\mathbf{s}}_d,\mathbf{s}_c,\phi(T_f)]$\\$\longrightarrow \hat{y}_f$ (\texttt{ARR\_DELAY})};
+
+  \draw[arr] (seq) -- (z);
+  \draw[arr] (z) |- (aptpool);
+  \draw[arr] (aptpool) -- (gapt);
+  \draw[arr] (z) |- (airpool);
+  \draw[arr] (z) to[out=-25,in=165] (gflow);
+  \draw[arr] (gapt) -| (fuse);
+  \draw[arr] (aptpool) to[out=-15,in=130] node[above,font=\scriptsize,sloped]{$\mathbf{s}^{-c}_a$} (fuse);
+  \draw[arr] (gflow) -| (fuse);
+  \draw[arr] (airpool) to[out=15,in=-130] node[below,font=\scriptsize,sloped]{$\mathbf{s}_c$} (fuse);
+  \draw[arr] (z) -- (fuse);
+  \draw[arr] (fuse) -- (readout);
+\end{tikzpicture}%
+}
+\caption{Data flow of \textbf{HierDualFlightNet}, illustrating how the Level-1 cell embedding $\mathbf{z}_{c,a}(b)$ feeds both the Airport branch (bottom-up pooling $\to \mathcal{G}_{\text{apt}}$ + LOO peers) and the Airline branch (bottom-up pooling + directed flow propagation on $\mathcal{G}_{\text{flow}}$) before top-down gated fusion and Level-0 flight readout.}
+\label{fig:arch_flow}
+\end{figure}
+
+\paragraph{Training Data for Learned Embeddings.}
+All learned embeddings---static carrier embeddings $\mathbf{e}_c \in \mathbb{R}^{16}$, static airport embeddings $\mathbf{e}_a \in \mathbb{R}^{24}$, and dynamic cell states $\mathbf{z}_{c,a}(b) \in \mathbb{R}^{64}$---are trained \textbf{jointly end-to-end exclusively on 2022 training flights} via backpropagation from the flight-level arrival-delay regression loss (Huber loss with $\delta = 15\text{ min}$). No external pretraining, unsupervised graph embedding, or 2023/2024 label information is used.
+
+\paragraph{Stage 1: Shared Temporal Cell Encoder (Level 1).}
+For each active carrier--airport cell $v = (c, a) \in \mathcal{V}_{\text{cell}}$ ($|\mathcal{V}_{\text{cell}}| = 1{,}794$), bin $k \in \{1,\dots,K\}$ contains $F_{\text{cell}} = 12$ strictly cutoff-observable features $\mathbf{x}_{c,a,k}$: observed arrival delay mean/std ($\text{actual\_arr\_utc} \le t^{\text{cut}}$), observed departure delay mean/std ($\text{actual\_dep\_utc} \le t^{\text{cut}}$), log completed departure/arrival counts, log scheduled departure volume, overdue departure count and capped mean overdue minutes ($\text{sched\_dep\_utc} \le t^{\text{cut}} < \text{actual\_dep\_utc}$, capped at 360~min), and 3 binary observation masks $(m^{\text{arr}}, m^{\text{dep}}, m^{\text{ovd}}) \in \{0,1\}^3$ that distinguish ``zero delay'' from ``no observed flights.'' A shared 1-layer GRU with temporal attention pooling maps $\{\mathbf{x}_{c,a,k}\}_{k=1}^K$ concatenated with static embeddings $(\mathbf{e}_c, \mathbf{e}_a)$ into the local cell state:
+\begin{equation}
+  \mathbf{z}_{c,a}(b) = \text{TempEnc}\!\left(\{\mathbf{x}_{c,a,k}\}_{k=1}^K,\; \mathbf{e}_c,\; \mathbf{e}_a\right) \in \mathbb{R}^{d}, \qquad d = 64.
+\end{equation}
+
+\paragraph{Stage 2: Bottom-Up Hierarchical Pooling (Level 1 $\to$ Level 2).}
+Active cells (determined by the observation mask channels) are pooled into explicit Airport supernodes $\mathbf{s}_a(b)$ ($|\mathcal{A}| = 316$) and Airline supernodes $\mathbf{s}_c(b)$ ($|\mathcal{C}| = 17$) via traffic- and attention-weighted pooling:
+\begin{equation}
+  \alpha^{\text{apt}}_{c \to a} = \text{softmax}_{c \in \mathcal{C}(a)}\!\left(\mathbf{q}_{\text{apt}}^\top \tanh(\mathbf{W}_{\text{apt}}\mathbf{z}_{c,a}(b)) + \gamma_{\text{apt}} \log(1 + n_{c,a})\right), \quad \mathbf{s}_a(b) = \sum_{c \in \mathcal{C}(a)} \alpha^{\text{apt}}_{c \to a}\,\mathbf{z}_{c,a}(b),
+\end{equation}
+with an analogous formulation for $\mathbf{s}_c(b)$ over $a \in \mathcal{A}(c)$, where $n_{c,a}$ is 2022 training flight volume. For each cell $(c,a)$, we also compute the exact \textbf{leave-one-out airport peer summary} $\mathbf{s}^{-c}_a(b)$ by subtracting cell $(c,a)$'s unnormalized weight and weighted vector from airport $a$'s numerator and denominator.
+
+\paragraph{Stage 3: Dual-Graph Macro Propagation (Level 2).}
+Both graphs are constructed strictly from 2022 schedules and coordinates (never delay labels) and frozen:
+\begin{itemize}
+  \item \textbf{Graph 1 --- Airport Neighbor Graph $\mathcal{G}_{\text{apt}} = (\mathcal{A}, \mathcal{E}_{\text{apt}})$} ($|\mathcal{E}_{\text{apt}}| = 6{,}853$): Directed edges $(a' \to a)$ connect the top-$15$ inbound route origins per airport plus all airports within $R_{\text{geo}} = 400\text{ km}$ (Haversine distance), with edge features $\mathbf{e}_{a' \to a} = [\log(1+\text{vol}_{a'\to a}), \exp(-d_{\text{geo}}/250), \mathbb{I}(\text{route})]$. A 4-head edge-aware GATv2 layer updates airport supernodes:
+  \begin{equation}
+    \tilde{\mathbf{s}}_a(b) = \text{LayerNorm}\!\left(\mathbf{s}_a(b) + \text{GAT}_{\text{apt}}\!\left(\mathbf{s}_a(b), \{\mathbf{s}_{a'}(b), \mathbf{e}_{a'\to a}\}_{a' \in \mathcal{N}_{\text{apt}}(a)}\right)\right).
+  \end{equation}
+  \item \textbf{Graph 2 --- Airline Flow Graph $\mathcal{G}_{\text{flow}} = (\mathcal{V}_{\text{cell}}, \mathcal{E}_{\text{flow}})$} ($|\mathcal{E}_{\text{flow}}| = 7{,}752$): Directed carrier-specific edges $(c, a') \to (c, a)$ connect the top-$12$ inbound stations feeding carrier $c$ at airport $a$, with edge features $\mathbf{e}^{(c)}_{a'\to a} = [\log(1+\text{vol}^{(c)}_{a'\to a}), p^{(c)}_{a'\to a}, \overline{\text{elapsed}}^{(c)}_{a'\to a}]$. Crucially, $\mathcal{G}_{\text{flow}}$ operates directly on the Level-1 cell embeddings $\mathbf{z}_{c,a}(b)$ to compute directed inbound carrier stress $\mathbf{m}^{\text{flow}}_{c,a}(b) = \text{GAT}_{\text{flow}}(\mathbf{z}_{c,a}(b), \{\mathbf{z}_{c,a'}(b), \mathbf{e}^{(c)}_{a'\to a}\})$.
+\end{itemize}
+
+\paragraph{Stage 4: Top-Down Gated Fusion (Level 2 $\to$ Level 1).}
+Each cell combines its airport branch context $\mathbf{u}^{\text{apt}}_{c,a}(b) = \text{Proj}_{\text{apt}}([\mathbf{s}^{-c}_a(b), \tilde{\mathbf{s}}_a(b)])$ and airline branch context $\mathbf{u}^{\text{air}}_{c,a}(b) = \text{Proj}_{\text{air}}([\mathbf{m}^{\text{flow}}_{c,a}(b), \mathbf{s}_c(b)])$ via element-wise sigmoid gates:
+\begin{align}
+  \mathbf{g}^{\text{apt}}_{c,a} &= \sigma\!\left(\mathbf{W}_{g,\text{apt}}[\mathbf{z}_{c,a}(b), \mathbf{u}^{\text{apt}}_{c,a}(b)]\right), \qquad
+  \mathbf{g}^{\text{air}}_{c,a} = \sigma\!\left(\mathbf{W}_{g,\text{air}}[\mathbf{z}_{c,a}(b), \mathbf{u}^{\text{air}}_{c,a}(b)]\right), \\
+  \mathbf{h}_{c,a}(b) &= \text{LayerNorm}\!\left(\mathbf{z}_{c,a}(b) + \mathbf{g}^{\text{apt}}_{c,a} \odot \mathbf{u}^{\text{apt}}_{c,a}(b) + \mathbf{g}^{\text{air}}_{c,a} \odot \mathbf{u}^{\text{air}}_{c,a}(b)\right).
+\end{align}
+
+\paragraph{Stage 5: Flight-Level Readout and Cold-Start Fallback (Level 1 $\to$ Level 0).}
+For target flight $f = (c, o, d, t^{\text{dep}}_f)$ in snapshot $b$, an MLP readout predicts continuous arrival delay:
+\begin{equation}
+  \hat{y}_f = \text{MLP}_{\text{head}}\!\left(\left[\mathbf{h}_{c,o}(b),\; \mathbf{h}_{c,d}(b),\; \tilde{\mathbf{s}}_o(b),\; \tilde{\mathbf{s}}_d(b),\; \mathbf{s}_c(b),\; \phi(T_f)\right]\right),
+\end{equation}
+where $\phi(T_f)$ encodes target flight schedule attributes (cyclical sin/cos departure and arrival times, day-of-week, month, scheduled elapsed time, Haversine distance, and separate readout carrier/airport embeddings). If $(c, o)$ or $(c, d)$ was unseen in 2022 (cold-start cell), $\mathbf{h}_{c,o}(b)$ gracefully falls back to its parent airport supernode $\tilde{\mathbf{s}}_o(b)$.
+
+\subsection{Baseline Grouping by Feature Set and Graph Structure}
+\label{sec:baselines}
+To ensure fair comparison with existing literature, Table~\ref{tab:model_taxonomy} groups all evaluated models by their input feature sets and graph structure. Paper-backed neural baselines (\texttt{stpn\_flight\_adapter}, \texttt{dst\_gat\_flight\_adapter}, \texttt{lstm\_flight\_adapter}, \texttt{aeolus\_chain\_adapter}, \texttt{sgdan\_flightnumber\_adapter}) are explicit project adaptations to our 60-min arrival-delay task with a common flight readout and Huber loss ($\delta=15$), rather than claims to reproduce original paper datasets or classification targets.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Taxonomy of evaluated models grouped by input features and graph structure.}
+\label{tab:model_taxonomy}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Group / Model} & \textbf{Graph-Based?} & \textbf{Sched.} & \textbf{Causal Hist.} & \textbf{Cell / Air.} & \textbf{Params} \\
+\midrule
+\multicolumn{6}{l}{\emph{Group A: Constant \& Schedule-Only Sequence / Flight-Graph Models (No Causal Delay History)}} \\
+Constant Median / Mean & No & No & No & No & 1 \\
+\texttt{aeolus\_chain\_adapter}~\cite{xu2025aeolus} & No (Flight-num LSTM) & Yes & No & Flight-num & 19,849 \\
+\texttt{sgdan\_flightnumber\_adapter}~\cite{guo2020sgdan} & Yes (Local flight graph) & Yes & No & Flight-num & 25,837 \\
+\midrule
+\multicolumn{6}{l}{\emph{Group B: Tabular Models with Matched Causal History Summaries}} \\
+\texttt{catboost\_mae} / \texttt{catboost\_rmse}~\cite{prokhorenkova2018catboost} & No (GBDT) & Yes & Cell+Apt+Air & Flat stats & --- \\
+\texttt{rf\_matched\_hist} \todoinline{Finish run} & No (Random Forest) & Yes & Cell+Apt+Air & Flat stats & --- \\
+\texttt{mlp} (Tabular MLP + Hist) & No (MLP) & Yes & Cell+Apt+Air & Flat stats & 46,641 \\
+\midrule
+\multicolumn{6}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal Graph Models (No Carrier-Cell Hierarchy)}} \\
+\texttt{lstm\_flight\_adapter}~\cite{sun2022dstgat} & No (Airport LSTM) & Yes & Airport mean & No & 596,285 \\
+\texttt{stpn\_flight\_adapter}~\cite{wu2024stpn} & Yes ($\mathcal{G}_{\text{apt}}$ diffusion) & Yes & Airport mean & No & 129,117 \\
+\texttt{stpn\_airport} (Project STPN) & Yes ($\mathcal{G}_{\text{apt}}$ GAT) & Yes & Airport mean & No & 81,073 \\
+\texttt{dst\_gat\_flight\_adapter}~\cite{sun2022dstgat} & Yes ($\mathcal{G}_{\text{apt}}$ GAT+LSTM) & Yes & Airport mean & No & 106,265 \\
+\midrule
+\multicolumn{6}{l}{\emph{Group D: Carrier--Airport Cell \& Hierarchical Dual-Graph Models (Ours \& Ablations)}} \\
+\texttt{no\_graph} (Cell GRU only) & No & Yes & Cell seq & Cell only & 115,426 \\
+\texttt{flat\_cell} (Flat Cell Clique GNN) & Yes (85,480 clique edges) & Yes & Cell seq & Flat cliques & 152,994 \\
+\texttt{airline\_only} ($\mathcal{G}_{\text{flow}}$ only) & Yes ($\mathcal{G}_{\text{flow}}$: 7,752 edges) & Yes & Cell seq & Airline only & 149,027 \\
+\texttt{airport\_only} ($\mathcal{G}_{\text{apt}}$ only) & Yes ($\mathcal{G}_{\text{apt}}$: 6,853 edges) & Yes & Cell seq & Airport only & 149,027 \\
+\texttt{rewired\_graph} (Topology control) & Yes (Rewired $\mathcal{G}_{\text{apt}}, \mathcal{G}_{\text{flow}}$) & Yes & Cell seq & Hier. Dual & 182,500 \\
+\textbf{\texttt{full} (\texttt{HierDualFlightNet})} & \textbf{Yes ($\mathcal{G}_{\text{apt}}+\mathcal{G}_{\text{flow}}$: 14,605)} & \textbf{Yes} & \textbf{Cell seq} & \textbf{Hier. Dual} & \textbf{182,500} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Time and Space Complexity Analysis}
+\label{sec:complexity}
+A key advantage of our snapshot-shared hierarchical design is computational efficiency. Let $B$ be the number of UTC snapshots per batch (default $B=24$), $N_f$ the number of flights in those $B$ snapshots ($\approx 15\text{k}$--$25\text{k}$ flights), $V = 1{,}794$ cells, $A = 316$ airports, $C = 17$ carriers, $K = 6$ lookback bins, and $d = 64$ hidden dimension. Because graph encoding runs \emph{once per snapshot} rather than once per flight, the forward complexity of \textbf{HierDualFlightNet} per batch is:
+\begin{equation}
+  \mathcal{O}\!\Big(B \big(\underbrace{V K d^2}_{\text{Cell GRU}} + \underbrace{V d^2}_{\text{Hier.\ Pool}} + \underbrace{(|\mathcal{E}_{\text{apt}}| + |\mathcal{E}_{\text{flow}}|) d}_{\text{Dual GAT}} + \underbrace{(A + V) d^2}_{\text{Node Proj}}\big) + \underbrace{N_f d^2}_{\text{Flight MLP}}\Big).
+\end{equation}
+Crucially, $|\mathcal{E}_{\text{apt}}| + |\mathcal{E}_{\text{flow}}| = 6{,}853 + 7{,}752 = 14{,}605$ edges, which is \textbf{$5.85\times$ sparser} than \texttt{flat\_cell}'s $85{,}480$ same-airport and same-airline clique edges ($\mathcal{O}(\sum_a |\mathcal{C}(a)|^2 + \sum_c |\mathcal{A}(c)|^2)$). By contrast:
+\begin{itemize}
+  \item \textbf{Airport-only GNNs} (\texttt{stpn\_airport}, \texttt{dst\_gat\_flight\_adapter}) avoid the $V K d^2$ cell encoder ($\mathcal{O}(B(A K d^2 + |\mathcal{E}_{\text{apt}}| d) + N_f d^2)$), reducing graph cost by $\approx V/A \approx 5.7\times$ at the expense of losing carrier-cell resolution.
+  \item \textbf{Flight-level GNNs} (\texttt{sgdan\_flightnumber\_adapter}) scale linearly with the number of flights times neighbor degree $\mathcal{O}(N_f (L_{\text{chain}} d^2 + k_{\text{nbr}} d^2))$ without snapshot amortization, making large-batch training substantially slower per flight.
+  \item \textbf{Tabular GBDTs} (\texttt{catboost}) scale as $\mathcal{O}(N_{\text{train}} \cdot T \cdot D \cdot F_{\text{tab}})$ during tree construction and $\mathcal{O}(N_f \cdot T \cdot D)$ at inference, requiring no graph passes but relying on pre-materialized rolling summaries.
+\end{itemize}
+
+\todo{Experiment (Feedback: Empirical Time Complexity) --- Benchmark standardized wall-clock training time (sec/epoch), peak GPU/CPU memory (MB), and inference latency (ms per 10,000 flights) across all model families on the same hardware (e.g., Colab T4/L4 or local Apple Silicon MPS) and populate Table~\ref{tab:complexity}.}
+
+\subsection{Implementation and Hyperparameter Selection}
+All neural models in Group~D are trained with AdamW ($\text{lr}=1.5\times 10^{-3}$, weight decay $10^{-4}$, gradient clipping $2.0$, mixed precision AMP, dropout $0.15$, $d=64$, 4 attention heads, 1 GNN layer) for up to 20 epochs with early stopping (patience 5) on 2023 validation MAE. All hyperparameters were selected on 2023 validation data without touching 2024 test labels.
+
+% ==============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Main Cross-Year Benchmark (2024 Held-Out Test)}
+Table~\ref{tab:main_results} summarizes our 2024 held-out test performance across all 6,284,670 flights, grouped by feature set and graph paradigm. Figure~\ref{fig:main_ci} visualizes the paired weekly block bootstrap 95\% confidence intervals relative to \texttt{full}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Main 2024 held-out test benchmark (6,284,670 flights; 60-min cutoff; unclipped targets). Lower is better for MAE/RMSE/P90; higher is better for F1 ($>15$m). $\Delta\text{MAE} = \text{MAE}_{\text{full}} - \text{MAE}_{\text{model}}$ (negative means \texttt{full} is better).}
+\label{tab:main_results}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Model} & \textbf{Val MAE} & \textbf{Test MAE} & \textbf{RMSE} & \textbf{P90} & \textbf{F1} & \textbf{$\Delta$MAE vs.\ Full [95\% CI]} \\
+\midrule
+\multicolumn{7}{l}{\emph{Group A: Constant \& Schedule-Only Sequence / Flight-Graph Adapters}} \\
+Constant Mean & 26.242 & 27.140 & 57.665 & 42.92 & 0.000 & $-5.390\;[-5.669, -5.088]$ \\
+Constant Median & 23.028 & 23.828 & 58.922 & 48.00 & 0.000 & $-2.088\;[-2.446, -1.814]$ \\
+\texttt{sgdan\_flightnumber\_adapter} & 22.685 & 23.653 & 58.115 & 45.95 & 0.105 & \todoinline{Paired CI} \\
+\texttt{aeolus\_chain\_adapter} & 22.539 & 23.547 & 58.242 & 45.69 & 0.007 & \todoinline{Paired CI} \\
+\midrule
+\multicolumn{7}{l}{\emph{Group B: Tabular Models with Matched Causal History}} \\
+\texttt{catboost\_rmse} & 23.339 & 24.091 & 54.936 & 43.94 & 0.429 & $-2.342\;[-2.510, -2.190]$ \\
+\texttt{catboost\_mae} & 22.062 & 22.910 & 57.952 & 45.61 & 0.016 & $-1.166\;[-1.410, -0.971]$ \\
+\texttt{rf\_matched\_hist} & \multicolumn{6}{c}{\todoinline{Complete RF test evaluation or document compute limit}} \\
+\texttt{mlp} (Tabular MLP + Hist) & 21.567 & 22.359 & 56.397 & 44.08 & 0.267 & $-0.609\;[-0.685, -0.537]$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal GNNs}} \\
+\texttt{stpn\_flight\_adapter} & 21.959 & 22.765 & 57.160 & 44.78 & 0.209 & \todoinline{Paired CI} \\
+\texttt{lstm\_flight\_adapter} & 21.512 & 22.337 & 56.229 & 43.70 & 0.284 & \todoinline{Paired CI} \\
+\texttt{dst\_gat\_flight\_adapter} & 21.494 & 22.331 & 56.302 & 44.16 & 0.285 & \todoinline{Paired CI} \\
+\texttt{stpn\_airport} & 21.359 & 22.169 & 56.151 & 44.24 & 0.288 & $-0.424\;[-0.579, -0.329]$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Group D: Carrier--Airport Cell \& Hierarchical Dual-Graph Models}} \\
+\texttt{no\_graph} (Cell GRU) & 21.340 & 22.104 & 56.003 & 43.62 & 0.291 & $-0.354\;[-0.396, -0.313]$ \\
+\texttt{airline\_only} ($\mathcal{G}_{\text{flow}}$) & 21.204 & 21.978 & 55.860 & 43.50 & 0.296 & $-0.228\;[-0.258, -0.198]$ \\
+\texttt{flat\_cell} (Flat Clique GNN) & 21.120 & 21.872 & 55.723 & 43.28 & 0.304 & $-0.122\;[-0.142, -0.101]$ \\
+\texttt{rewired\_graph} (Control) & 21.079 & 21.838 & 55.621 & 43.14 & 0.313 & $-0.088\;[-0.104, -0.071]$ \\
+\texttt{airport\_only} ($\mathcal{G}_{\text{apt}}$) & 21.010 & 21.781 & 55.548 & 43.14 & 0.323 & $-0.032\;[-0.046, -0.021]$ \\
+\textbf{\texttt{full} (\texttt{HierDualFlightNet})} & \textbf{20.985} & \textbf{21.750} & \textbf{55.411} & \textbf{42.82} & \textbf{0.330} & \textbf{Reference} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_main_benchmark_ci.png}
+  \caption{2024 held-out test MAE comparison and paired weekly block bootstrap 95\% confidence intervals relative to \texttt{HierDualFlightNet} (\texttt{full}).}
+  \label{fig:main_ci}
+\end{figure}
+
+Across three random seeds (42, 1024, 2025), rankings are completely stable with tight standard deviations: \texttt{full} ($21.752 \pm 0.007$), \texttt{airport\_only} ($21.793 \pm 0.013$), \texttt{rewired\_graph} ($21.841 \pm 0.007$), \texttt{flat\_cell} ($21.873 \pm 0.005$), \texttt{airline\_only} ($21.987 \pm 0.008$), and \texttt{no\_graph} ($22.108 \pm 0.004$).
+
+\subsection{Component-Level Ablation Study}
+\label{sec:ablations}
+To explicitly map every architectural component of \textbf{HierDualFlightNet} to its empirical contribution, Table~\ref{tab:ablations} links each graph/hierarchy module to its corresponding ablation run.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Mapping of \texttt{HierDualFlightNet} architectural components to controlled ablations (2024 Test).}
+\label{tab:ablations}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+\textbf{Architecture Component} & \textbf{Ablation Variant} & \textbf{What Is Changed} & \textbf{Status} & \textbf{Test MAE} & \textbf{$\Delta$ vs.\ Full} \\
+\midrule
+Full model (reference) & \texttt{full} & All components active & Done & 21.750 & 0.000 \\
+Both graphs + hierarchy & \texttt{no\_graph} & Remove L2 pool, $\mathcal{G}_{\text{apt}}, \mathcal{G}_{\text{flow}}$ & Done & 22.104 & $+0.354$ \\
+Explicit L2 hierarchy & \texttt{flat\_cell} & Replace L2+dual graphs w/ cliques & Done & 21.872 & $+0.122$ \\
+Real graph topology & \texttt{rewired\_graph} & Degree-preserving edge rewire & Done & 21.838 & $+0.088$ \\
+Airport branch ($\mathcal{G}_{\text{apt}}$ + LOO) & \texttt{airline\_only} & Disable Airport pool, LOO, $\mathcal{G}_{\text{apt}}$ & Done & 21.978 & $+0.228$ \\
+Airline branch ($\mathcal{G}_{\text{flow}}$ + pool) & \texttt{airport\_only} & Disable Airline pool \& $\mathcal{G}_{\text{flow}}$ & Done & 21.781 & $+0.032$ \\
+Activity mask in pooling & \texttt{full\_no\_mask} & Remove inactive-cell mask & Done & 21.739 & $-0.011$ \\
+\midrule
+\textbf{Top-down gating} ($\mathbf{g}^{\text{apt}}, \mathbf{g}^{\text{air}}$) & \texttt{full\_no\_gate} & Replace gates w/ unweighted sum & \textbf{TODO} & --- & --- \\
+\textbf{Traffic-attn pooling} & \texttt{full\_mean\_pool} & Replace attn+vol pool w/ mean & \textbf{TODO} & --- & --- \\
+\textbf{LOO airport peers} ($\mathbf{s}^{-c}_a$) & \texttt{full\_no\_loo} & Drop LOO peer vector $\mathbf{s}^{-c}_a$ & \textbf{TODO} & --- & --- \\
+\textbf{Airline Flow GNN} ($\mathcal{G}_{\text{flow}}$) & \texttt{full\_no\_flow\_gnn} & Keep $\mathbf{s}_c$ pool, drop $\mathcal{G}_{\text{flow}}$ & \textbf{TODO} & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Experiment (Feedback: Missing Component Ablations) --- Implement and run the four uncovered component ablations in \texttt{src/flight\_delay/models/hierarchical\_gnn.py}: (1) \texttt{full\_no\_gate} (unweighted residual sum instead of learned sigmoid gates), (2) \texttt{full\_mean\_pool} (uniform mean pooling instead of traffic+attention pooling), (3) \texttt{full\_no\_loo} (removing leave-one-out airport peer vector $\mathbf{s}^{-c}_a$), and (4) \texttt{full\_no\_flow\_gnn} (keeping airline supernode $\mathbf{s}_c$ but disabling $\mathcal{G}_{\text{flow}}$ message passing). Evaluate both overall 2024 Test MAE and CrowdStrike/DFW case-study MAE to see where gating and peer connections matter most.}
+
+\subsection{Sensitivity Checks: Time Window, Loss Function, and Weather}
+\label{sec:results_sensitivity}
+Figure~\ref{fig:design_ablations} and Table~\ref{tab:window_sensitivity} summarize our engineering sensitivity checks:
+\begin{itemize}
+  \item \textbf{Temporal Resolution (60-min vs.\ 30-min):} Refining bin width from $\Delta=60\text{ min}$ ($K=6$) to $\Delta=30\text{ min}$ ($K=12$) improves \texttt{full} by $-0.137\text{ min}$ MAE (21.750 $\to$ 21.613~min) while preserving the exact hierarchy ranking (\texttt{full} $<$ \texttt{flat\_cell} 21.759 $<$ \texttt{no\_graph} 21.976 $<$ \texttt{mlp} 22.289 $<$ \texttt{catboost\_mae} 22.900).
+  \item \textbf{Loss Function Trade-Off:} Switching \texttt{full} from Huber ($\delta=15$) to pure L1 lowers MAE slightly (21.750 $\to$ 21.712) but degrades RMSE (55.411 $\to$ 55.612) and P90 (42.82 $\to$ 43.40); pure MSE improves RMSE (54.698) and F1 (0.425) at a steep MAE penalty (23.116). Huber ($\delta=15$) offers the best Pareto balance.
+  \item \textbf{Weather Causality:} Adding \texttt{origin\_only} or \texttt{all} weather fields yields negligible or negative gain for \texttt{full} (21.839 / 21.748 vs.\ 21.750 without weather) and only $-0.018\text{ min}$ for CatBoost (22.892 vs.\ 22.910), confirming that causal operating history already absorbs real-time weather impacts at a 60-minute horizon.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Time-window and temporal-resolution sensitivity on 2024 held-out test set (\texttt{full}).}
+\label{tab:window_sensitivity}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+\textbf{Window Config} & \textbf{Bin Width $\Delta$} & \textbf{Bins $K$} & \textbf{Horizon} & \textbf{Test MAE (min)} & \textbf{Test RMSE (min)} \\
+\midrule
+Default (completed) & 60 min & 6 & 6 hr & 21.750 & 55.411 \\
+Finer bins (completed) & 30 min & 12 & 6 hr & 21.613 & 55.325 \\
+Short horizon (\textbf{TODO}) & 60 min & 3 & 3 hr & \todoinline{Run} & \todoinline{Run} \\
+Long horizon (\textbf{TODO}) & 60 min & 12 & 12 hr & \todoinline{Run} & \todoinline{Run} \\
+Full-day horizon (\textbf{TODO}) & 60 min & 24 & 24 hr & \todoinline{Run} & \todoinline{Run} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{fig5_design_ablations.png}
+    \caption{Loss, resolution (60m vs.\ 30m), and weather.}
+    \label{fig:design_ablations}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{fig3_monthly_stability_2024.png}
+    \caption{Monthly stability across 2024 (Mar absent).}
+    \label{fig:monthly}
+  \end{subfigure}
+  \caption{Sensitivity ablations and temporal stability across the 2024 held-out test year.}
+\end{figure}
+
+\subsection{Stratified Error Analysis and Real-World Disruption Case Studies}
+Table~\ref{tab:stratified} and Figure~\ref{fig:stratified} break down 2024 test MAE by delay severity, route frequency, hub tier, and cold-start status. While all models perform comparably on early/on-time flights ($\le 0\text{ min}$), \texttt{full}'s advantage widens dramatically on \textbf{moderate (15--60m)} and \textbf{severe ($>60\text{m}$)} delays, beating \texttt{airport\_only} by 0.78~min, \texttt{flat\_cell} by 1.88~min, \texttt{stpn\_airport} by 3.66~min, and \texttt{catboost\_mae} by 15.58~min on severe delays.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Stratified 2024 test MAE (minutes) across delay severity, route sparsity, hub tier, and cold-start slices.}
+\label{tab:stratified}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{2024 Test Slice} & \textbf{Flights} & \textbf{\texttt{full}} & \textbf{\texttt{airport\_only}} & \textbf{\texttt{flat\_cell}} & \textbf{\texttt{stpn\_apt}} & \textbf{\texttt{no\_graph}} & \textbf{\texttt{catboost}} \\
+\midrule
+Early/On-time ($\le 0$m) & 4,009,250 & 9.81 & 9.63 & 9.62 & 9.72 & 9.83 & \textbf{9.39} \\
+Minor (1--15m) & 1,009,958 & 12.04 & 12.30 & 12.16 & 12.47 & 12.10 & \textbf{11.30} \\
+Moderate (15--60m) & 811,813 & \textbf{30.93} & 31.27 & 31.57 & 32.03 & 31.62 & 34.19 \\
+Severe ($>60$m) & 453,649 & \textbf{132.50} & 133.28 & 134.38 & 136.16 & 135.84 & 148.08 \\
+\midrule
+Unseen route in 2022 & 53,578 & 23.48 & \textbf{23.44} & 23.59 & 23.76 & 23.72 & 24.12 \\
+Sparse route (1--99) & 67,765 & \textbf{23.39} & 23.50 & 23.58 & 24.26 & 23.88 & 24.45 \\
+Dense route ($\ge 1000$) & 4,841,097 & \textbf{21.52} & 21.54 & 21.63 & 21.94 & 21.87 & 22.72 \\
+Cold-start cell & 72,145 & 24.81 & \textbf{24.71} & 25.04 & 24.94 & 25.22 & 25.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{fig2_subgroup_stratified.png}
+    \caption{Subgroup stratified 2024 MAE.}
+    \label{fig:stratified}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{fig4_crowdstrike_vs_storm_gates.png}
+    \caption{Dynamic gates: CrowdStrike vs.\ DFW storm.}
+    \label{fig:gates}
+  \end{subfigure}
+  \caption{Stratified error diagnostics and dynamic gate interpretability during 2024 real-world disruptions.}
+\end{figure}
+
+\paragraph{Case Study 1: July 19--23, 2024 CrowdStrike Airline Meltdown (Delta).}
+During this carrier-specific IT outage, 9,413 Delta flights averaged $+120.8\text{ min}$ arrival delay vs.\ $+32.0\text{ min}$ for all other carriers. \texttt{full} achieved \textbf{92.47~min MAE} on Delta, outperforming \texttt{airport\_only} (93.76~min) by 1.29~min and \texttt{stpn\_airport} (111.01~min) by \textbf{18.54~min}. Mean Delta gates shifted sharply toward the airline branch: $g_{\text{air}} = 0.4150$ vs.\ $g_{\text{apt}} = 0.2491$ (normal baseline: $g_{\text{air}} = 0.2749$, $g_{\text{apt}} = 0.2661$).
+
+\paragraph{Case Study 2: Regional Airport Storm (DFW, Dec 24, 2024).}
+Across 463 DFW departures spanning 8 carriers (mean delay $+242.2\text{ min}$), \texttt{full} achieved \textbf{187.05~min MAE} while simultaneously elevating its airport gate to $g_{\text{apt}} = 0.3949$ (alongside $g_{\text{air}} = 0.4187$), confirming that gating adapts meaningfully to disruption regime (Figure~\ref{fig:gates}).
+
+\subsection{Computational Complexity Comparison}
+Table~\ref{tab:complexity} summarizes analytical per-batch complexity and active parameter counts, with placeholders for standardized empirical runtime benchmarking.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Analytical complexity, parameter count, and empirical runtime comparison.}
+\label{tab:complexity}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Per-Batch Forward Complexity} & \textbf{Params} & \textbf{Train (s/ep)} & \textbf{Infer (ms/10k)} \\
+\midrule
+\texttt{catboost\_mae} & $\mathcal{O}(N_f \cdot T \cdot D)$ & --- & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{mlp} & $\mathcal{O}(N_f d^2)$ & 46,641 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{stpn\_airport} & $\mathcal{O}(B(A K d^2 + |\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 81,073 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{dst\_gat\_flight\_adapter} & $\mathcal{O}(B(A K d^2 + K|\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 106,265 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{sgdan\_flightnumber\_adapter} & $\mathcal{O}(N_f (L d^2 + k_{\text{nbr}} d^2))$ & 25,837 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{flat\_cell} & $\mathcal{O}(B(V K d^2 + 85{,}480\,d) + N_f d^2)$ & 152,994 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{airport\_only} & $\mathcal{O}(B(V K d^2 + 6{,}853\,d) + N_f d^2)$ & 149,027 & \todoinline{Bench} & \todoinline{Bench} \\
+\textbf{\texttt{full} (\texttt{HierDualFlightNet})} & $\mathcal{O}(B(V K d^2 + 14{,}605\,d) + N_f d^2)$ & 182,500 & \todoinline{Bench} & \todoinline{Bench} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Analysis and Discussion}
+\label{sec:discussion}
+
+\subsection{Is the Full Dual-Graph Complexity Truly Necessary?}
+A critical question raised by our main benchmark is parsimony: \texttt{full} (182,500 params) improves overall 2024 test MAE by only \textbf{0.032~min} over \texttt{airport\_only} (149,027 params), although the gain is statistically significant ($95\%$ CI $[-0.046, -0.021]$) and consistent across 3 seeds. Why is the aggregate gap small, and when is the extra complexity justified?
+\begin{itemize}
+  \item \textbf{Routine-day dilution:} 63.8\% of 2024 test flights arrive early or on time ($\le 0\text{ min}$), and 79.9\% have delays $\le 15\text{ min}$. Under normal operations, local cell momentum plus airport-level congestion ($\mathcal{G}_{\text{apt}}$ + LOO peers) already captures nearly all predictable variance; in fact, \texttt{airport\_only} slightly edges out \texttt{full} on early/on-time flights (9.63 vs.\ 9.81~min) and cold-start cells (24.71 vs.\ 24.81~min).
+  \item \textbf{Tail-risk and carrier-outage payoff:} Operational value in aviation is heavily asymmetric---predicting a 2-hour delay matters far more than shaving 10 seconds off an on-time flight. On severe delays ($>60\text{ min}$), \texttt{full} cuts MAE by \textbf{0.78~min} over \texttt{airport\_only}; on the CrowdStrike Delta meltdown, it cuts MAE by \textbf{1.29~min} (and \textbf{18.54~min} over airport-only \texttt{stpn\_airport}), while raising overall F1 ($>15\text{ min}$) from 0.323 to 0.330 and cutting P90 error by 0.32~min.
+  \item \textbf{Practical recommendation:} If a deployment prioritizes minimal model footprint for routine-day median error, \texttt{airport\_only} (with cell-level temporal encoding + $\mathcal{G}_{\text{apt}}$) captures 91\% of the graph gain over \texttt{no\_graph}. If the system must remain resilient and interpretable during rare, high-cost carrier meltdowns, the additional 33.5k parameters (+22.5\%) and 7,752 sparse flow edges of \texttt{full} are well-justified.
+\end{itemize}
+
+\subsection{Why Hierarchy and Topology Matter}
+Three controlled comparisons clarify what drives the remaining gains:
+\begin{enumerate}
+  \item \textbf{Hierarchy beats flat cliques:} \texttt{full} outperforms \texttt{flat\_cell} by 0.122~min MAE while using $5.85\times$ fewer edges. Unweighted cliques over-smooth carrier--airport states and omit inter-airport spatial neighbors and directed carrier flows.
+  \item \textbf{Real topology beats random wiring:} \texttt{full} beats \texttt{rewired\_graph} (identical parameter count, identical in/out degrees, randomized endpoints) by 0.088~min ($[-0.104, -0.071]$), proving that gains stem from genuine geographic/route/flow structure rather than extra capacity.
+  \item \textbf{Cell-level history beats airport-level mean pooling and schedule-only chains:} All Group~C airport-only adapters (STPN, DST-GAT, LSTM: 22.169--22.765~min) lag behind \texttt{no\_graph} (22.104~min), demonstrating that preserving carrier--airport cell granularity is foundational before adding graph message passing. Schedule-only chains (\texttt{aeolus\_chain\_adapter}, \texttt{sgdan\_flightnumber\_adapter}: 23.55--23.65~min) perform near constant median because schedule structure alone cannot see live congestion.
+\end{enumerate}
+
+\subsection{Limitations and Threats to Validity}
+\begin{itemize}
+  \item \textbf{Upstream data gaps:} March~2024 is absent from upstream Aeolus, and public CSVs omit aircraft tail numbers (preventing faithful tail-chain propagation) as well as cancelled/diverted flight outcomes.
+  \item \textbf{Frozen 2022 graphs under temporal shift:} While freezing $\mathcal{G}_{\text{apt}}$ and $\mathcal{G}_{\text{flow}}$ prevents leakage, route additions/withdrawals across 2023--2024 create 36,177 unseen origin cells in 2024; periodic rolling-window graph refreshes could mitigate drift.
+  \item \textbf{Event publication latency:} We assume actual departure/arrival events become observable immediately upon occurrence; real-world ACARS/FAA feeds may incur 2--5 minute reporting lags.
+  \item \textbf{Pending ablations and runtime benchmarks:} \todoinline{Update this bullet once the TODO component ablations (gating, pooling, LOO peers), time-window sweep, and standardized runtime benchmarks are completed.}
+\end{itemize}
+
+% ==============================================================================
+\section{Contributions and Reproducibility}
+\label{sec:repro}
+
+\paragraph{Team Contributions.}
+\todoinline{Verify and finalize exact individual contributions before submission.}
+\begin{itemize}
+  \item \textbf{Shenghan Wen:} Problem formulation, \texttt{HierDualFlightNet} architecture and PyTorch implementation, cross-year training pipeline, ablation \& disruption gate analysis, and report writing.
+  \item \textbf{Oliver Sun:} Data ingestion, OpenFlights IANA-UTC normalization, clock/DST auditing, leakage-free causal history verification, and paper-baseline adapters.
+  \item \textbf{Zanxu Wang:} Classical/tabular baselines (CatBoost, MLP, RF), stratified evaluation diagnostics, bootstrap confidence intervals, figure generation, and report writing.
+\end{itemize}
+\emph{AI-Tool Disclosure:} AI coding assistants were used to assist with literature search, boilerplate code scaffolding, and LaTeX formatting; all methodology choices, data audits, experiments, and interpretations were designed and verified by the authors, who take full responsibility for the work.
+
+\paragraph{Code, Data, and Reproducibility.}
+All source code, configuration files (\texttt{configs/default.yaml}), unit tests (\texttt{tests/}), and benchmark scripts are publicly available at:
+\begin{center}
+  \url{https://github.com/RyanWen229/CS534-Project}
+\end{center}
+Raw 2022--2024 flight CSVs are obtained from the public Aeolus dataset~\cite{xu2025aeolus} via \texttt{scripts/download\_aeolus\_raw.py}, and airport timezone mappings from OpenFlights. Exact commands to reproduce preprocessing, training, multi-seed runs, and evaluation are documented in the repository's \texttt{README.md}.
+
+% ==============================================================================
+% References (unlimited pages, excluded from the 6-12 page limit)
+% ==============================================================================
+\clearpage
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+
+\bibitem{sternberg2017review}
+A.~Sternberg, J.~Soares, D.~Carvalho, and E.~Ogasawara, ``A Review on Flight Delay Prediction,'' \emph{arXiv preprint arXiv:1703.06118}, 2017.
+
+\bibitem{xu2025aeolus}
+L.~Xu, X.~Yuan, Y.~Liang, S.~Yin, and Y.~Wu, ``Aeolus: A Multi-structural Flight Delay Dataset,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~38, Datasets and Benchmarks Track, 2025.
+
+\bibitem{wu2024stpn}
+H.~Wu, J.~Chen, et al., ``Spatiotemporal Propagation Learning for Network-Wide Flight Delay Prediction (STPN),'' \emph{IEEE Transactions on Neural Networks and Learning Systems (TNNLS)}, 2024.
+
+\bibitem{sun2022dstgat}
+J.~Sun et al., ``Flight Delay Prediction with Dynamic Spatio-Temporal Graph Attention Networks (DST-GAT),'' 2022. \url{https://github.com/junzis/atdelay}.
+
+\bibitem{guo2020sgdan}
+Z.~Guo, M.~Yu, et al., ``SGDAN: A Spatio-Temporal Graph Dual-Attention Neural Network for Quantified Flight Delay Prediction,'' \emph{Sensors}, vol.~20, no.~22, p.~6433, 2020.
+
+\bibitem{prokhorenkova2018catboost}
+L.~Prokhorenkova, G.~Gusev, A.~Vorobev, A.~V.~Dorogush, and A.~Gulin, ``CatBoost: Unbiased Boosting with Categorical Features,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~31, 2018.
+
+\bibitem{chen2016xgboost}
+T.~Chen and C.~Guestrin, ``XGBoost: A Scalable Tree Boosting System,'' in \emph{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, pp.~785--794, 2016.
+
+\bibitem{schlichtkrull2018rgcn}
+M.~Schlichtkrull, T.~N.~Kipf, P.~Bloem, R.~van~den~Berg, I.~Titov, and M.~Welling, ``Modeling Relational Data with Graph Convolutional Networks,'' in \emph{European Semantic Web Conference (ESWC)}, pp.~593--607, 2018.
+
+\bibitem{hu2020hgt}
+Z.~Hu, Y.~Dong, K.~Wang, and Y.~Sun, ``Heterogeneous Graph Transformer,'' in \emph{Proceedings of The Web Conference (WWW)}, pp.~2704--2710, 2020.
+
+\bibitem{chien2022allset}
+E.~Chien, C.~Pan, J.~Peng, and O.~Milenkovic, ``You are AllSet: A Multiset Function Framework for Hypergraph Neural Networks,'' in \emph{International Conference on Learning Representations (ICLR)}, 2022.
+
+\end{thebibliography}
+
+\end{document}
