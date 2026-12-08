@@ -39,6 +39,17 @@
 \newcommand{\result}[1]{\ifcsname report@#1\endcsname\csname report@#1\endcsname\else --\fi}
 \newcommand{\ifresult}[3]{\ifcsname report@#1\endcsname #2\else #3\fi}
 
+% Highlighted TODO macro for pending experiments & writing tasks
+% (Remove or redefine before final submission)
+\newcommand{\todo}[1]{%
+  \par\noindent\fcolorbox{red!70!black}{red!6}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \textbf{\textcolor{red!75!black}{[TODO]}} #1%
+    }%
+  }\par\vspace{0.3em}%
+}
+\newcommand{\todoinline}[1]{\textcolor{red!75!black}{\textbf{[TODO: #1]}}}
+
 
 \title{\textbf{Hierarchical Dual-Graph Spatio-Temporal Networks for\\
 Short-Horizon Flight Delay Prediction under Temporal Shift}}
@@ -307,7 +318,7 @@ Constant Median / Mean & No & No & No & No & 1 \\
 \midrule
 \multicolumn{6}{l}{\emph{Group B: Tabular Models with Matched Causal History Summaries}} \\
 \texttt{catboost\_mae} / \texttt{catboost\_rmse}~\cite{prokhorenkova2018catboost} & No (GBDT) & Yes & Cell+Apt+Air & Flat stats & N/A \\
-\texttt{rf\_matched\_hist} & No (Random Forest) & Yes & Cell+Apt+Air & Flat stats & N/A \\
+\texttt{rf\_matched\_hist} \todoinline{Finish run} & No (Random Forest) & Yes & Cell+Apt+Air & Flat stats & N/A \\
 \texttt{mlp} (Tabular MLP + Hist) & No (MLP) & Yes & Cell+Apt+Air & Flat stats & 46,641 \\
 \midrule
 \multicolumn{6}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal Graph Models (No Carrier-Cell Hierarchy)}} \\
@@ -340,6 +351,8 @@ Because $|\mathcal{E}_{\text{apt}}| + |\mathcal{E}_{\text{flow}}| = 14{,}605$, m
   \item \textbf{Tabular GBDTs} (\texttt{catboost}) cost $\mathcal{O}(N_{\text{train}} \cdot T \cdot D \cdot F_{\text{tab}})$ to build $T$ trees of depth $D$ and $\mathcal{O}(N_f \cdot T \cdot D)$ at inference, with no graph overhead but requiring pre-materialized rolling summaries.
 \end{itemize}
 
+\todo{Experiment (Feedback: Empirical Time Complexity): Benchmark standardized wall-clock training time (sec/epoch), peak GPU/CPU memory (MB), and inference latency (ms per 10,000 flights) across all model families on the same hardware (Colab T4/L4 or local Apple Silicon MPS) and populate Table~\ref{tab:complexity}.}
+
 \subsection{Training and Hyperparameter Selection}
 All Group~D neural models are trained end-to-end with AdamW ($\text{lr}=1.5\times 10^{-3}$, weight decay $10^{-4}$, gradient clipping $2.0$, mixed precision AMP, dropout $0.15$, $d=64$, 4 attention heads, 1 GNN layer) for up to 20 epochs with early stopping (patience 5) on 2023 validation MAE. All hyperparameters were chosen on 2023 validation data before evaluating 2024. Total parameters for \texttt{full} are 182.5k (Temporal 44.8k, Airport branch 33.5k, Airline branch 33.5k, Readout 70.6k, LayerNorm 0.1k).
 
@@ -363,19 +376,19 @@ Table~\ref{tab:main_results} reports 2024 held-out test results across all 6,284
 \multicolumn{7}{l}{\emph{Group A: Constant \& Schedule-Only Sequence / Flight-Graph Adapters}} \\
 Constant Mean & 26.242 & 27.140 & 57.665 & 42.92 & 0.000 & $-5.390\;[-5.669, -5.088]$ \\
 Constant Median & 23.028 & 23.828 & 58.922 & 48.00 & 0.000 & $-2.088\;[-2.446, -1.814]$ \\
-\ifresult{sgdan_flightnumber_adapter_test_mae}{\texttt{sgdan\_flightnumber\_adapter} & \result{sgdan_flightnumber_adapter_val_mae} & \result{sgdan_flightnumber_adapter_test_mae} & \result{sgdan_flightnumber_adapter_test_rmse} & \result{sgdan_flightnumber_adapter_test_p90_abs_err} & \result{sgdan_flightnumber_adapter_test_f1_delay_gt15} & \result{sgdan_flightnumber_adapter_ci}}{\texttt{sgdan\_flightnumber\_adapter} & 22.685 & 23.653 & 58.115 & 45.95 & 0.105 & \textemdash} \\
-\ifresult{aeolus_chain_adapter_test_mae}{\texttt{aeolus\_chain\_adapter} & \result{aeolus_chain_adapter_val_mae} & \result{aeolus_chain_adapter_test_mae} & \result{aeolus_chain_adapter_test_rmse} & \result{aeolus_chain_adapter_test_p90_abs_err} & \result{aeolus_chain_adapter_test_f1_delay_gt15} & \result{aeolus_chain_adapter_ci}}{\texttt{aeolus\_chain\_adapter} & 22.539 & 23.547 & 58.242 & 45.69 & 0.007 & \textemdash} \\
+\ifresult{sgdan_flightnumber_adapter_test_mae}{\texttt{sgdan\_flightnumber\_adapter} & \result{sgdan_flightnumber_adapter_val_mae} & \result{sgdan_flightnumber_adapter_test_mae} & \result{sgdan_flightnumber_adapter_test_rmse} & \result{sgdan_flightnumber_adapter_test_p90_abs_err} & \result{sgdan_flightnumber_adapter_test_f1_delay_gt15} & \result{sgdan_flightnumber_adapter_ci}}{\texttt{sgdan\_flightnumber\_adapter} & 22.685 & 23.653 & 58.115 & 45.95 & 0.105 & \todoinline{Paired CI}} \\
+\ifresult{aeolus_chain_adapter_test_mae}{\texttt{aeolus\_chain\_adapter} & \result{aeolus_chain_adapter_val_mae} & \result{aeolus_chain_adapter_test_mae} & \result{aeolus_chain_adapter_test_rmse} & \result{aeolus_chain_adapter_test_p90_abs_err} & \result{aeolus_chain_adapter_test_f1_delay_gt15} & \result{aeolus_chain_adapter_ci}}{\texttt{aeolus\_chain\_adapter} & 22.539 & 23.547 & 58.242 & 45.69 & 0.007 & \todoinline{Paired CI}} \\
 \midrule
 \multicolumn{7}{l}{\emph{Group B: Tabular Models with Matched Causal History}} \\
 \texttt{catboost\_rmse} & 23.339 & 24.091 & 54.936 & 43.94 & 0.429 & $-2.342\;[-2.510, -2.190]$ \\
 \texttt{catboost\_mae} & 22.062 & 22.910 & 57.952 & 45.61 & 0.016 & $-1.166\;[-1.410, -0.971]$ \\
-\ifresult{rf_matched_hist_test_mae}{\texttt{rf\_matched\_hist} & \result{rf_matched_hist_val_mae} & \result{rf_matched_hist_test_mae} & \result{rf_matched_hist_test_rmse} & \result{rf_matched_hist_test_p90_abs_err} & \result{rf_matched_hist_test_f1_delay_gt15} & \result{rf_matched_hist_ci}}{\texttt{rf\_matched\_hist} & \multicolumn{6}{c}{Full-data CPU fit incomplete; test metrics unavailable}} \\
+\ifresult{rf_matched_hist_test_mae}{\texttt{rf\_matched\_hist} & \result{rf_matched_hist_val_mae} & \result{rf_matched_hist_test_mae} & \result{rf_matched_hist_test_rmse} & \result{rf_matched_hist_test_p90_abs_err} & \result{rf_matched_hist_test_f1_delay_gt15} & \result{rf_matched_hist_ci}}{\texttt{rf\_matched\_hist} & \multicolumn{6}{c}{\todoinline{Complete RF test evaluation or document compute limit}}} \\
 \texttt{mlp} (Tabular MLP + Hist) & 21.567 & 22.359 & 56.397 & 44.08 & 0.267 & $-0.609\;[-0.685, -0.537]$ \\
 \midrule
 \multicolumn{7}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal GNNs}} \\
-\ifresult{stpn_flight_adapter_test_mae}{\texttt{stpn\_flight\_adapter} & \result{stpn_flight_adapter_val_mae} & \result{stpn_flight_adapter_test_mae} & \result{stpn_flight_adapter_test_rmse} & \result{stpn_flight_adapter_test_p90_abs_err} & \result{stpn_flight_adapter_test_f1_delay_gt15} & \result{stpn_flight_adapter_ci}}{\texttt{stpn\_flight\_adapter} & 21.959 & 22.765 & 57.160 & 44.78 & 0.209 & \textemdash} \\
-\ifresult{lstm_flight_adapter_test_mae}{\texttt{lstm\_flight\_adapter} & \result{lstm_flight_adapter_val_mae} & \result{lstm_flight_adapter_test_mae} & \result{lstm_flight_adapter_test_rmse} & \result{lstm_flight_adapter_test_p90_abs_err} & \result{lstm_flight_adapter_test_f1_delay_gt15} & \result{lstm_flight_adapter_ci}}{\texttt{lstm\_flight\_adapter} & 21.512 & 22.337 & 56.229 & 43.70 & 0.284 & \textemdash} \\
-\ifresult{dst_gat_flight_adapter_test_mae}{\texttt{dst\_gat\_flight\_adapter} & \result{dst_gat_flight_adapter_val_mae} & \result{dst_gat_flight_adapter_test_mae} & \result{dst_gat_flight_adapter_test_rmse} & \result{dst_gat_flight_adapter_test_p90_abs_err} & \result{dst_gat_flight_adapter_test_f1_delay_gt15} & \result{dst_gat_flight_adapter_ci}}{\texttt{dst\_gat\_flight\_adapter} & 21.494 & 22.331 & 56.302 & 44.16 & 0.285 & \textemdash} \\
+\ifresult{stpn_flight_adapter_test_mae}{\texttt{stpn\_flight\_adapter} & \result{stpn_flight_adapter_val_mae} & \result{stpn_flight_adapter_test_mae} & \result{stpn_flight_adapter_test_rmse} & \result{stpn_flight_adapter_test_p90_abs_err} & \result{stpn_flight_adapter_test_f1_delay_gt15} & \result{stpn_flight_adapter_ci}}{\texttt{stpn\_flight\_adapter} & 21.959 & 22.765 & 57.160 & 44.78 & 0.209 & \todoinline{Paired CI}} \\
+\ifresult{lstm_flight_adapter_test_mae}{\texttt{lstm\_flight\_adapter} & \result{lstm_flight_adapter_val_mae} & \result{lstm_flight_adapter_test_mae} & \result{lstm_flight_adapter_test_rmse} & \result{lstm_flight_adapter_test_p90_abs_err} & \result{lstm_flight_adapter_test_f1_delay_gt15} & \result{lstm_flight_adapter_ci}}{\texttt{lstm\_flight\_adapter} & 21.512 & 22.337 & 56.229 & 43.70 & 0.284 & \todoinline{Paired CI}} \\
+\ifresult{dst_gat_flight_adapter_test_mae}{\texttt{dst\_gat\_flight\_adapter} & \result{dst_gat_flight_adapter_val_mae} & \result{dst_gat_flight_adapter_test_mae} & \result{dst_gat_flight_adapter_test_rmse} & \result{dst_gat_flight_adapter_test_p90_abs_err} & \result{dst_gat_flight_adapter_test_f1_delay_gt15} & \result{dst_gat_flight_adapter_ci}}{\texttt{dst\_gat\_flight\_adapter} & 21.494 & 22.331 & 56.302 & 44.16 & 0.285 & \todoinline{Paired CI}} \\
 \texttt{stpn\_airport} & 21.359 & 22.169 & 56.151 & 44.24 & 0.288 & $-0.424\;[-0.579, -0.329]$ \\
 \midrule
 \multicolumn{7}{l}{\emph{Group D: Carrier--Airport Cell \& Hierarchical Dual-Graph Models}} \\
@@ -535,27 +548,26 @@ During this outage, 9,413 Delta flights averaged $+120.8\text{ min}$ arrival del
 Across 463 DFW departures spanning 8 carriers (average delay $+242.2\text{ min}$), \texttt{full} achieved \textbf{187.05~min MAE}. Unlike the Delta-only outage, the model raised its airport gate sharply from $0.2661$ to $0.3949$ (alongside $g_{\text{air}} = 0.4187$), confirming that gating adapts cleanly to the type of shock (Figure~\ref{fig:gates}).
 
 \subsection{Computational Complexity Comparison}
-Table~\ref{tab:complexity} summarizes analytical per-batch complexity and active parameter counts. The supplemental results file records epoch wall time, test evaluation time, and peak PyTorch GPU allocation for each new run. Cooling pauses and different hardware limit comparisons with the original benchmark.
+Table~\ref{tab:complexity} summarizes analytical per-batch complexity and active parameter counts, alongside placeholders for standardized empirical runtime benchmarks across all model families on the same hardware. (The supplemental results file records epoch wall time, test evaluation time, and peak PyTorch GPU allocation for the 15 new runs, though cooling pauses and different hardware limit direct comparisons with the original benchmark.)
 
 \begin{table}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Analytical forward-pass complexity and active parameter counts.}
+\caption{Analytical complexity, parameter count, and empirical runtime comparison.}
 \label{tab:complexity}
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}llr@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-\textbf{Model} & \textbf{Forward Complexity} & \textbf{Params} \\
+\textbf{Model} & \textbf{Per-Batch Forward Complexity} & \textbf{Params} & \textbf{Train (s/ep)} & \textbf{Infer (ms/10k)} \\
 \midrule
-\texttt{catboost\_mae} & $\mathcal{O}(N_f \cdot T \cdot D)$ & N/A \\
-\texttt{mlp} & $\mathcal{O}(N_f d^2)$ & 46,641 \\
-\texttt{stpn\_airport} & $\mathcal{O}(B(A K d^2 + |\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 81,073 \\
-\texttt{dst\_gat\_flight\_adapter} & $\mathcal{O}(B(A K d^2 + K|\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 106,265 \\
-\texttt{sgdan\_flightnumber\_adapter} & $\mathcal{O}(N_f (L d^2 + k_{\text{nbr}} d^2))$ & 25,837 \\
-\texttt{flat\_cell} & $\mathcal{O}(B(V K d^2 + 85{,}480\,d) + N_f d^2)$ & 152,994 \\
-\texttt{airport\_only} & $\mathcal{O}(B(V K d^2 + 6{,}853\,d) + N_f d^2)$ & 149,027 \\
-\textbf{\texttt{full} (\texttt{HierDualFlightNet})} & $\mathcal{O}(B(V K d^2 + 14{,}605\,d) + N_f d^2)$ & 182,500 \\
+\texttt{catboost\_mae} & $\mathcal{O}(N_f \cdot T \cdot D)$ & N/A & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{mlp} & $\mathcal{O}(N_f d^2)$ & 46,641 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{stpn\_airport} & $\mathcal{O}(B(A K d^2 + |\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 81,073 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{dst\_gat\_flight\_adapter} & $\mathcal{O}(B(A K d^2 + K|\mathcal{E}_{\text{apt}}| d) + N_f d^2)$ & 106,265 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{sgdan\_flightnumber\_adapter} & $\mathcal{O}(N_f (L d^2 + k_{\text{nbr}} d^2))$ & 25,837 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{flat\_cell} & $\mathcal{O}(B(V K d^2 + 85{,}480\,d) + N_f d^2)$ & 152,994 & \todoinline{Bench} & \todoinline{Bench} \\
+\texttt{airport\_only} & $\mathcal{O}(B(V K d^2 + 6{,}853\,d) + N_f d^2)$ & 149,027 & \todoinline{Bench} & \todoinline{Bench} \\
+\textbf{\texttt{full} (\texttt{HierDualFlightNet})} & $\mathcal{O}(B(V K d^2 + 14{,}605\,d) + N_f d^2)$ & 182,500 & \todoinline{Bench} & \todoinline{Bench} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -593,6 +605,7 @@ Three controlled comparisons show where the structural gains come from:
 \label{sec:repro}
 
 \paragraph{Team Contributions.}
+\todoinline{Verify and finalize exact individual contributions before submission.}
 \begin{itemize}
   \item \textbf{Shenghan Wen:} Model architecture and initial PyTorch pipeline, methodology documentation, presentation, and final report.
   \item \textbf{Oliver Sun:} Audited January workflow, causal history features, and paper-baseline adapters and evaluation.
