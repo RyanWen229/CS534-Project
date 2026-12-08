@@ -53,7 +53,14 @@ def main():
                       "main", *models)
 
     def rf():
-        run("run_rf_baseline", "--jobs", 2)
+        rf_dir = runs / "external" / "rf"
+        run("run_rf_baseline", "--data-dir", cache, "--save-dir", rf_dir,
+            "--trees", 100, "--max-depth", 16, "--min-samples-leaf", 20,
+            "--max-features", "sqrt", "--max-samples", 1000000, "--jobs", 16)
+        run("evaluate_external_preds", "--name", "rf_matched_hist",
+            "--test-preds", rf_dir / "rf_test_preds.npy",
+            "--val-preds", rf_dir / "rf_val_preds.npy",
+            "--order", "raw_npz", "--data-dir", cache, "--runs-dir", reference)
 
     cache = prepare(60, 6)
     reference = runs / "cross_year_60m"

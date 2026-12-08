@@ -108,14 +108,17 @@ class PaperSTPN(nn.Module):
         self.readout = FlightReadout(graph, 32, flight_dim, cfg)
 
     def forward(self, batch):
-        x = self.pool(batch["cell_seq"]).permute(0, 3, 1, 2)
-        b, _, _, k = x.shape
-        # Relative hours only: no flight labels or observations beyond cutoff.
-        t_in = torch.arange(k, device=x.device, dtype=x.dtype)[None].expand(b, -1) / 23
-        t_out = torch.full((b, 1), k / 23, device=x.device, dtype=x.dtype)
-        supports = [getattr(self, f"support_{i}") for i in range(3)]
-        states = self.encoder(x, t_in, supports, t_out, None).squeeze(-1).transpose(1, 2)
-        return self.readout(states, batch)
+        # Upstream learnEmbedding computes exp(arange(0, 16, 2) * factor), which can
+        # exceed FP16 max (65,504) under CUDA autocast; force FP32 matching MPS/CPU.
+        with torch.amp.autocast("cuda", enabled=False):
+            x = self.pool(batch["cell_seq"].float()).permute(0, 3, 1, 2)
+            b, _, _, k = x.shape
+            # Relative hours only: no flight labels or observations beyond cutoff.
+            t_in = torch.arange(k, device=x.device, dtype=torch.float32)[None].expand(b, -1) / 23
+            t_out = torch.full((b, 1), k / 23, device=x.device, dtype=torch.float32)
+            supports = [getattr(self, f"support_{i}") for i in range(3)]
+            states = self.encoder(x, t_in, supports, t_out, None).squeeze(-1).transpose(1, 2)
+            return self.readout(states, batch)
 
 
 class SpatialGAT(nn.Module):

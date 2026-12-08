@@ -35,6 +35,16 @@ def read_features(path, encoder=None):
     return features, target, encoder
 
 
+def parse_max_features(value: str):
+    if value in ("sqrt", "log2"):
+        return value
+    try:
+        parsed = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"Unsupported --max-features value: {value}") from exc
+    return int(parsed) if parsed > 1.0 and parsed.is_integer() else parsed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data/processed_60m"))
@@ -42,6 +52,8 @@ def main():
     parser.add_argument("--trees", type=int, default=100)
     parser.add_argument("--max-depth", type=int, default=20)
     parser.add_argument("--min-samples-leaf", type=int, default=20)
+    parser.add_argument("--max-features", type=parse_max_features, default=1.0)
+    parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -61,7 +73,8 @@ def main():
         features, target, encoder = read_features(args.data_dir / "train_2022.npz")
         model = RandomForestRegressor(
             n_estimators=args.trees, max_depth=args.max_depth,
-            min_samples_leaf=args.min_samples_leaf, max_features=1.0,
+            min_samples_leaf=args.min_samples_leaf, max_features=args.max_features,
+            max_samples=args.max_samples,
             random_state=args.seed, n_jobs=args.jobs, verbose=1)
         print(f"[rf] Training on all {len(target):,} flights", flush=True)
         model.fit(features, np.clip(target, -60, 360))

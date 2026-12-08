@@ -1,0 +1,170 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+    "gpu_total_mib": 16376.0,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.18",
+    "pytorch": "2.14.1+cu126"
+  },
+  "protocol": {
+    "train_flights_2022": 6413036,
+    "test_flights_2024": 6284670,
+    "snapshots_per_batch": 24,
+    "max_flights_per_batch": 32768,
+    "tabular_mlp_batch_flights": 20480,
+    "sgdan_batch_flights": 1024,
+    "amp_fp16": true,
+    "train_epochs_measured": 3,
+    "infer_repeats_measured": 3,
+    "notes": "Neural Train (s/ep) is median pure training epoch wall time excluding validation after 12-batch CUDA warmup; CatBoost reports total 1,000-tree GPU fit time. Infer (ms/10k) is median full-2024 forward prediction pass latency (6,284,670 flights) scaled per 10,000 flights."
+  },
+  "models": {
+    "catboost_mae": {
+      "model": "catboost_mae",
+      "num_params": null,
+      "tree_count": 1000,
+      "train_total_fit_seconds": 214.8,
+      "train_sec_per_100_trees": 21.48,
+      "infer_test_seconds_all": [
+        3.878,
+        3.925,
+        3.919
+      ],
+      "infer_test_seconds_median": 3.919,
+      "infer_ms_per_10k_flights": 6.2,
+      "peak_train_gpu_mib": null,
+      "peak_infer_gpu_mib": null
+    },
+    "mlp": {
+      "model": "mlp",
+      "num_params": 46641,
+      "train_epoch_seconds_all": [
+        9.741,
+        10.04,
+        10.145
+      ],
+      "train_sec_per_epoch_median": 10.04,
+      "infer_test_seconds_all": [
+        2.447,
+        2.571,
+        2.452
+      ],
+      "infer_test_seconds_median": 2.452,
+      "infer_ms_per_10k_flights": 3.9,
+      "peak_train_gpu_mib": 103.8,
+      "peak_infer_gpu_mib": 76.1
+    },
+    "stpn_airport": {
+      "model": "stpn_airport",
+      "num_params": 81073,
+      "train_epoch_seconds_all": [
+        30.682,
+        30.688,
+        30.725
+      ],
+      "train_sec_per_epoch_median": 30.69,
+      "infer_test_seconds_all": [
+        18.685,
+        18.484,
+        18.44
+      ],
+      "infer_test_seconds_median": 18.484,
+      "infer_ms_per_10k_flights": 29.4,
+      "peak_train_gpu_mib": 324.3,
+      "peak_infer_gpu_mib": 176.4
+    },
+    "dst_gat_flight_adapter": {
+      "model": "dst_gat_flight_adapter",
+      "num_params": 106265,
+      "train_epoch_seconds_all": [
+        34.159,
+        32.19,
+        34.042
+      ],
+      "train_sec_per_epoch_median": 34.04,
+      "infer_test_seconds_all": [
+        21.243,
+        21.674,
+        20.79
+      ],
+      "infer_test_seconds_median": 21.243,
+      "infer_ms_per_10k_flights": 33.8,
+      "peak_train_gpu_mib": 2797.6,
+      "peak_infer_gpu_mib": 1696.2
+    },
+    "flat_cell": {
+      "model": "flat_cell",
+      "num_params": 152994,
+      "train_epoch_seconds_all": [
+        41.932,
+        41.613,
+        42.28
+      ],
+      "train_sec_per_epoch_median": 41.93,
+      "infer_test_seconds_all": [
+        22.481,
+        22.074,
+        22.002
+      ],
+      "infer_test_seconds_median": 22.074,
+      "infer_ms_per_10k_flights": 35.1,
+      "peak_train_gpu_mib": 2957.9,
+      "peak_infer_gpu_mib": 1181.5
+    },
+    "airport_only": {
+      "model": "airport_only",
+      "num_params": 149027,
+      "train_epoch_seconds_all": [
+        44.229,
+        43.172,
+        44.326
+      ],
+      "train_sec_per_epoch_median": 44.23,
+      "infer_test_seconds_all": [
+        21.334,
+        21.742,
+        21.643
+      ],
+      "infer_test_seconds_median": 21.643,
+      "infer_ms_per_10k_flights": 34.4,
+      "peak_train_gpu_mib": 1240.9,
+      "peak_infer_gpu_mib": 783.3
+    },
+    "full": {
+      "model": "full",
+      "num_params": 182500,
+      "train_epoch_seconds_all": [
+        57.976,
+        56.601,
+        54.997
+      ],
+      "train_sec_per_epoch_median": 56.6,
+      "infer_test_seconds_all": [
+        23.865,
+        24.111,
+        24.231
+      ],
+      "infer_test_seconds_median": 24.111,
+      "infer_ms_per_10k_flights": 38.4,
+      "peak_train_gpu_mib": 1241.5,
+      "peak_infer_gpu_mib": 783.8
+    },
+    "sgdan_flightnumber_adapter": {
+      "model": "sgdan_flightnumber_adapter",
+      "num_params": 25837,
+      "train_epoch_seconds_all": [
+        346.309,
+        373.015
+      ],
+      "train_sec_per_epoch_median": 359.66,
+      "infer_test_seconds_all": [
+        156.365,
+        148.748
+      ],
+      "infer_test_seconds_median": 152.557,
+      "infer_ms_per_10k_flights": 242.7,
+      "peak_train_gpu_mib": 199.5,
+      "peak_infer_gpu_mib": 152.7
+    }
+  }
+}
