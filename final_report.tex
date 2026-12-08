@@ -318,7 +318,6 @@ Constant Median / Mean & No & No & No & No & 1 \\
 \midrule
 \multicolumn{6}{l}{\emph{Group B: Tabular Models with Matched Causal History Summaries}} \\
 \texttt{catboost\_mae} / \texttt{catboost\_rmse}~\cite{prokhorenkova2018catboost} & No (GBDT) & Yes & Cell+Apt+Air & Flat stats & N/A \\
-\texttt{rf\_matched\_hist} \todoinline{Finish run} & No (Random Forest) & Yes & Cell+Apt+Air & Flat stats & N/A \\
 \texttt{mlp} (Tabular MLP + Hist) & No (MLP) & Yes & Cell+Apt+Air & Flat stats & 46,641 \\
 \midrule
 \multicolumn{6}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal Graph Models (No Carrier-Cell Hierarchy)}} \\
@@ -382,7 +381,6 @@ Constant Median & 23.028 & 23.828 & 58.922 & 48.00 & 0.000 & $-2.088\;[-2.446, -
 \multicolumn{7}{l}{\emph{Group B: Tabular Models with Matched Causal History}} \\
 \texttt{catboost\_rmse} & 23.339 & 24.091 & 54.936 & 43.94 & 0.429 & $-2.342\;[-2.510, -2.190]$ \\
 \texttt{catboost\_mae} & 22.062 & 22.910 & 57.952 & 45.61 & 0.016 & $-1.166\;[-1.410, -0.971]$ \\
-\ifresult{rf_matched_hist_test_mae}{\texttt{rf\_matched\_hist} & \result{rf_matched_hist_val_mae} & \result{rf_matched_hist_test_mae} & \result{rf_matched_hist_test_rmse} & \result{rf_matched_hist_test_p90_abs_err} & \result{rf_matched_hist_test_f1_delay_gt15} & \result{rf_matched_hist_ci}}{\texttt{rf\_matched\_hist} & \multicolumn{6}{c}{\todoinline{Complete RF test evaluation or document compute limit}}} \\
 \texttt{mlp} (Tabular MLP + Hist) & 21.567 & 22.359 & 56.397 & 44.08 & 0.267 & $-0.609\;[-0.685, -0.537]$ \\
 \midrule
 \multicolumn{7}{l}{\emph{Group C: Airport-Level Temporal \& Spatio-Temporal GNNs}} \\
