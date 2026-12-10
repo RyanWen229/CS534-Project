@@ -664,14 +664,6 @@ def main() -> None:
         "weather_ablation": weather_ablation,
     }
 
-    # Generate all 5 publication figures
-    print("[analyze] Generating 5 publication figures ...", flush=True)
-    fig1_main_benchmark(main_metrics, paired_cis, fig_dir / "fig1_main_benchmark_ci.png")
-    fig2_subgroups(subgroups, fig_dir / "fig2_subgroup_stratified.png")
-    fig3_monthly(monthly, fig_dir / "fig3_monthly_stability_2024.png")
-    fig4_case_studies(crowdstrike, storm, fig_dir / "fig4_crowdstrike_vs_storm_gates.png")
-    fig5_design_ablations(design_data, fig_dir / "fig5_design_ablations.png")
-
     full_payload = {
         "main_metrics": main_metrics,
         "paired_cis": paired_cis,
@@ -682,6 +674,12 @@ def main() -> None:
         "design": design_data,
     }
     (ROOT / "reports/defense_analysis.json").write_text(json.dumps(full_payload, indent=2), encoding="utf-8")
+
+    # Generate all 5 publication figures with unified large-font subplot layouts
+    print("[analyze] Generating 5 publication figures ...", flush=True)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import render_report_figures
+    render_report_figures.main()
 
     # Write clean Markdown report
     core_sorted = sorted([m for m in core_models if m in main_metrics], key=lambda m: main_metrics[m]["test_metrics"]["mae"])
