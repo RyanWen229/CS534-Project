@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--save-dir", type=Path, default=None)
     parser.add_argument("--model", choices=["aeolus_chain", "sgdan_flightnumber"], default="aeolus_chain")
     parser.add_argument("--epochs", type=int, default=15)
+    parser.add_argument("--patience", type=int, default=4)
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
     args = parser.parse_args()
@@ -33,7 +34,7 @@ def main():
     cfg = load_config("configs/default.yaml")
     cfg.training.epochs = args.epochs
     cfg.training.max_flights_per_batch = 1024 if args.model == "sgdan_flightnumber" else 8192
-    cfg.training.patience = 4
+    cfg.training.patience = args.patience
     args.save_dir.mkdir(parents=True, exist_ok=True)
     provenance = dict(source="https://github.com/Flnny/Delay-data/blob/main/exp/Chain_exp/LSTM.ipynb",
                       grouping="carrier/flight_number/date, not verified aircraft chains",

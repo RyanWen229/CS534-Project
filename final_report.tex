@@ -92,7 +92,7 @@ We propose \textbf{HierDualFlightNet}, a hierarchical dual-graph spatio-temporal
 \begin{itemize}
   \item \textbf{Leakage-free cross-year benchmark:} We build a UTC-normalized, clock-audited benchmark (2022/2023/2024) at a strict 60-minute cutoff, comparing 18 models across constant predictors, tabular GBDTs, Random Forests, and MLPs, sequence and flight-chain adapters, airport-only GNNs, flat cell GNNs, and hierarchical dual-graph models.
   \item \textbf{Hierarchical dual-graph design:} We treat carrier-airport cells $(c,a)$ as our base modeling unit, pool them bottom-up into explicit airport and airline supernodes, pass messages over a sparse Airport Neighbor Graph ($\mathcal{G}_{\text{apt}}$) and a directed Airline Flow Graph ($\mathcal{G}_{\text{flow}}$), and fuse both contexts with cell states through learned sigmoid gates alongside direct supernode skip connections to the flight readout. This uses 14,605 edges, which is $5.85\times$ sparser than a flat cell clique graph (85,480 edges).
-  \item \textbf{Empirical findings and complexity trade-off:} \textbf{HierDualFlightNet} achieves the lowest 2024 test MAE in the primary hourly benchmark at 21.750~min, beating CatBoost by 1.160~min, every adapted paper baseline by 0.564--1.910~min, and the denser flat cell GNN by 0.122~min ($p < 0.001$ via weekly block bootstrap) while using $2.38\times$ less peak GPU memory than the flat cell GNN. We also examine why the overall gain over our \texttt{airport\_only} ablation is 0.032~min: normal days dominate overall MAE, whereas the airline branch and live gates yield clear tail-risk gains on severe delays ($>60$~min) and carrier outages (reducing Delta CrowdStrike MAE by 1.29~min over \texttt{airport\_only} and 18.54~min over \texttt{stpn\_airport}, with no retraining).
+  \item \textbf{Empirical findings and complexity trade-off:} \textbf{HierDualFlightNet} achieves the lowest 2024 test MAE in the primary hourly benchmark at 21.750~min, beating CatBoost by 1.160~min, every adapted paper baseline by 0.564--1.910~min, and the denser flat cell GNN by 0.122~min (paired weekly-bootstrap 95\% CI for the difference: $[-0.142,-0.101]$ min) while using $2.38\times$ less peak GPU memory than the flat cell GNN. We also examine why the overall gain over our \texttt{airport\_only} ablation is 0.032~min: normal days dominate overall MAE, whereas the airline branch and live gates yield clear tail-risk gains on severe delays ($>60$~min) and carrier outages (reducing Delta CrowdStrike MAE by 1.29~min over \texttt{airport\_only} and 18.54~min over \texttt{stpn\_airport}, with no retraining).
 \end{itemize}
 
 % ==============================================================================
@@ -373,7 +373,7 @@ Because $|\mathcal{E}_{\text{apt}}| + |\mathcal{E}_{\text{flow}}| = 14{,}605$, m
 \end{itemize}
 
 \subsection{Training and Hyperparameter Selection}
-All neural models are trained end-to-end with AdamW ($\text{lr}=1.5\times 10^{-3}$, weight decay $10^{-4}$, gradient clipping $2.0$, mixed precision AMP, dropout $0.15$, $d=64$, 4 attention heads, 1 GNN layer) for up to 20 epochs with early stopping (patience 5) on 2023 validation MAE. All hyperparameters were chosen on 2023 validation data before evaluating 2024. Total parameters for \texttt{full} are 182.5k (Temporal 44.8k, Airport branch 33.5k, Airline branch 33.5k, Readout 70.6k, LayerNorm 0.1k).
+Neural models use AdamW ($\text{lr}=1.5\times 10^{-3}$, weight decay $10^{-4}$, gradient clipping $2.0$, mixed precision AMP) for up to 15 epochs, with early stopping (patience 4) and checkpoint selection based on 2023 validation MAE. HierDualFlightNet uses dropout $0.15$, hidden width $d=64$, 4 attention heads, and 1 GNN layer. Total parameters for \texttt{full} are 182.5k (Temporal 44.8k, Airport branch 33.5k, Airline branch 33.5k, Readout 70.6k, LayerNorm 0.1k).
 
 % ==============================================================================
 \section{Results}
@@ -464,7 +464,7 @@ The four supplemental variants scored 21.722--21.740 min MAE overall, compared w
 
 \subsection{Sensitivity Checks: Time Window, Loss Function, and Weather}
 \label{sec:results_sensitivity}
-Figure~\ref{fig:design_ablations} and Table~\ref{tab:window_sensitivity} summarize the sensitivity and monthly stability checks. The supplemental runs use seed 42, eight snapshots per batch, and up to 20 epochs with early stopping (patience 5) on an RTX 3050 Laptop GPU, scoring the same 6,284,670 test flights.
+Figure~\ref{fig:design_ablations} and Table~\ref{tab:window_sensitivity} summarize the sensitivity and monthly stability checks. The supplemental runs use seed 42, eight snapshots per batch, and up to 15 epochs with early stopping (patience 4) on an RTX 3050 Laptop GPU, scoring the same 6,284,670 test flights.
 \begin{itemize}
   \item \textbf{Temporal Resolution (60-min vs.\ 30-min):} Using 30-min bins ($K=12$, same 6-hour horizon) drops \texttt{full} test MAE from 21.750 to 21.613~min ($-0.137$~min) while keeping the exact same ranking (\texttt{full} 21.613 $<$ \texttt{flat\_cell} 21.759 $<$ \texttt{no\_graph} 21.976 $<$ \texttt{mlp} 22.289 $<$ \texttt{catboost\_mae} 22.900).
   \item \textbf{Loss Function Trade-Off:} Training \texttt{full} with pure L1 lowers MAE slightly (21.750 to 21.712~min) but hurts RMSE (55.411 to 55.612~min) and P90 (42.82 to 43.40~min). Pure MSE trades about 1.37~min of overall MAE (23.116~min) for lower RMSE (54.698~min) and higher F1 (0.425). When matched on the same loss, \texttt{full} beats CatBoost on both MAE and RMSE (Huber/L1 vs.\ \texttt{catboost\_mae}; MSE 23.116/54.698 vs.\ \texttt{catboost\_rmse} 24.091/54.936).
@@ -509,7 +509,7 @@ In the supplemental runs, extending 60-minute history from one to 24 hours reduc
 \end{figure}
 
 \subsection{Stratified Error Analysis and Real-World Disruption Case Studies}
-Table~\ref{tab:stratified} and Figure~\ref{fig:stratified} break down 2024 test MAE by delay severity, route frequency, and cold-start status. On early and on-time flights ($\le 0\text{ min}$), all models sit within a narrow band. On \textbf{moderate (15--60m)} and \textbf{severe ($>60\text{m}$)} delays, \texttt{full} pulls clearly ahead, beating \texttt{airport\_only} by 0.78~min, \texttt{flat\_cell} by 1.88~min, \texttt{stpn\_airport} by 3.66~min, and \texttt{catboost\_mae} by 15.58~min on severe delays.
+Table~\ref{tab:stratified} and Figure~\ref{fig:stratified} break down 2024 test MAE by delay severity, route frequency, and cold-start status. On early and on-time flights ($\le 0\text{ min}$), all models sit within a narrow band. On \textbf{moderate ($15 < y \le 60$ min)} and \textbf{severe ($y > 60$ min)} delays, \texttt{full} pulls clearly ahead, beating \texttt{airport\_only} by 0.78~min, \texttt{flat\_cell} by 1.88~min, \texttt{stpn\_airport} by 3.66~min, and \texttt{catboost\_mae} by 15.58~min on severe delays.
 
 \begin{table}[!t]
 \centering
@@ -522,8 +522,8 @@ Table~\ref{tab:stratified} and Figure~\ref{fig:stratified} break down 2024 test 
 \textbf{2024 Test Slice} & \textbf{Flights} & \textbf{\texttt{full}} & \textbf{\texttt{airport\_only}} & \textbf{\texttt{flat\_cell}} & \textbf{\texttt{stpn\_apt}} & \textbf{\texttt{no\_graph}} & \textbf{\texttt{catboost}} \\
 \midrule
 Early/On-time ($\le 0$m) & 4,009,250 & 9.81 & 9.63 & 9.62 & 9.72 & 9.83 & \textbf{9.39} \\
-Minor (1--15m) & 1,009,958 & 12.04 & 12.30 & 12.16 & 12.47 & 12.10 & \textbf{11.30} \\
-Moderate (15--60m) & 811,813 & \textbf{30.93} & 31.27 & 31.57 & 32.03 & 31.62 & 34.19 \\
+Minor ($0 < y \le 15$) & 1,009,958 & 12.04 & 12.30 & 12.16 & 12.47 & 12.10 & \textbf{11.30} \\
+Moderate ($15 < y \le 60$) & 811,813 & \textbf{30.93} & 31.27 & 31.57 & 32.03 & 31.62 & 34.19 \\
 Severe ($>60$m) & 453,649 & \textbf{132.50} & 133.28 & 134.38 & 136.16 & 135.84 & 148.08 \\
 \midrule
 Unseen route in 2022 & 53,578 & 23.48 & \textbf{23.44} & 23.59 & 23.76 & 23.72 & 24.12 \\
@@ -603,7 +603,7 @@ Three controlled comparisons show where the structural gains come from:
 \subsection{Limitations and Threats to Validity}
 \begin{itemize}
   \item \textbf{Upstream data gaps:} March~2024 is missing from upstream Aeolus, and public CSVs omit aircraft tail numbers (preventing true tail-chain tracking) as well as cancelled and diverted flight outcomes.
-  \item \textbf{Frozen 2022 graphs under schedule drift:} Freezing $\mathcal{G}_{\text{apt}}$ and $\mathcal{G}_{\text{flow}}$ on 2022 prevents leakage, though 2023--2024 route changes yield 36,177 unseen origin cells in 2024 that periodic rolling updates could reduce.
+  \item \textbf{Frozen 2022 graphs under schedule drift:} Freezing $\mathcal{G}_{\text{apt}}$ and $\mathcal{G}_{\text{flow}}$ on 2022 prevents leakage, but 36,177 test flights had an origin cell outside the training vocabulary. Periodic updates could reduce this coverage gap.
   \item \textbf{Event reporting latency:} We assume actual departure and arrival events become observable immediately once they occur; live ACARS/FAA feeds can introduce 2--5~minute reporting delays.
   \item \textbf{Sensitivity and attribution:} The resolution sweep ($\Delta \in \{60,30,15\}$~min) holds lookback fixed at six hours, while the five paper adapters, subsampled Random Forest, and supplemental runs use one random seed rather than three, and the two disruptions offer case-specific evidence.
 \end{itemize}
@@ -618,10 +618,10 @@ Three controlled comparisons show where the structural gains come from:
   \item \textbf{Oliver Sun:} Audited January data workflow, causal history verification, paper-baseline adapters and evaluation, and supplemental component and time-window GPU experiments.
   \item \textbf{Zanxu Wang:} Project proposal, OpenFlights IANA-UTC cross-year loader and clock audit, primary cross-year and tabular/RF benchmarks, runtime benchmarks, and bootstrap/stratified diagnostics.
 \end{itemize}
-\emph{AI-Tool Disclosure:} AI coding assistants were used for literature search, boilerplate scaffolding, and LaTeX formatting. All methodology choices, data audits, experiments, and analyses were designed and verified by the authors, who take full responsibility for the work.
+\emph{AI-Tool Disclosure:} AI coding assistants were used for literature search, code scaffolding, LaTeX formatting, and consistency checks between the report and code. The authors take responsibility for the methodology, experiments, and interpretation.
 
 \paragraph{Code, Data, and Reproducibility.}
-All source code, configs (\path{configs/default.yaml}), unit tests (\path{tests/}), and benchmark scripts are available at \url{https://github.com/RyanWen229/CS534-Project}. Raw 2022--2024 CSVs come from Aeolus~\cite{xu2025aeolus} via \path{scripts/download_aeolus_raw.py} with OpenFlights timezones. Supplemental runs and RF are reproducible via \path{scripts/run_final_report_experiments.py} (\path{reports/final_report_experiments.csv}), runtime benchmarks via \path{scripts/benchmark_runtime_table6.py} (\path{reports/runtime_benchmark_table6.json}), and primary runs via \path{README.md}.
+All source code, configs (\path{configs/default.yaml}), unit tests (\path{tests/}), and benchmark scripts are available at \url{https://github.com/RyanWen229/CS534-Project}. Raw 2022--2024 CSVs are available from \href{https://www.kaggle.com/datasets/flnny123/mfddmulti-modal-flight-delay-dataset}{Aeolus on Kaggle}~\cite{xu2025aeolus}. The download script is \path{scripts/download_aeolus_raw.py}, and preprocessing uses OpenFlights timezones. Supplemental runs and RF are reproducible via \path{scripts/run_final_report_experiments.py} (\path{reports/final_report_experiments.csv}), runtime benchmarks via \path{scripts/benchmark_runtime_table6.py} (\path{reports/runtime_benchmark_table6.json}), and primary runs via \path{README.md}.
 
 % ==============================================================================
 % References (unlimited pages, excluded from the 6-12 page limit)

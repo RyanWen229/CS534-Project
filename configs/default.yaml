@@ -32,7 +32,7 @@ model:
 
 training:
   seed: 42
-  epochs: 20
+  epochs: 15
   snapshots_per_batch: 24       # Snapshot-shared batching (~15k-25k flights per GPU step)
   max_flights_per_batch: 32768  # Cap flights per step for stable VRAM on Colab T4
   lr: 1.5e-3
@@ -40,6 +40,6 @@ training:
   loss: "huber"                 # Options: huber, l1, mse
   huber_delta: 15.0             # Transition from quadratic to linear at 15 min
   use_amp: true                 # Mixed precision for Colab T4/L4/A100
-  patience: 5                   # Early stopping on 2023 validation MAE
+  patience: 4                   # Early stopping on 2023 validation MAE
   grad_clip: 2.0
   num_workers: 2

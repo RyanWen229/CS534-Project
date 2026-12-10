@@ -5,6 +5,9 @@
 Predicting **continuous flight arrival-delay minutes (`ARR_DELAY`) strictly one hour before scheduled departure** ($t^{\text{cut}}_f = t^{\text{dep}}_f - 60\text{ min}$) on the **Aeolus** benchmark (**2022 train / 2023 validation / 2024 held-out test**, 19.34M audited U.S. flights) using a **Hierarchical Dual-Graph Spatio-Temporal Network (`HierDualFlightNet`)**.
 
 - **Final Report:** [`final_report.pdf`](final_report.pdf) (source: [`final_report.tex`](final_report.tex))
+- **Dataset:** [Aeolus on Kaggle](https://www.kaggle.com/datasets/flnny123/mfddmulti-modal-flight-delay-dataset)
+
+**Collaboration and AI use.** The three authors collaborated on the project. Individual contributions are listed in Section 7 of the report. AI coding assistants supported literature searches, code scaffolding, and LaTeX formatting. ChatGPT (Codex) also checked report consistency and synchronized the documented training settings with the code.
 
 ---
 
@@ -144,7 +147,7 @@ See [`docs/methodology.md`](docs/methodology.md) for equations, [`docs/aeolus_da
 
 ### 1. Environment Setup & Unit Tests
 ```bash
-pip install -r requirements.txt tzdata pytest
+pip install -r requirements.txt tzdata pytest matplotlib
 PYTHONPATH=src pytest tests/ -v
 ```
 
@@ -159,21 +162,21 @@ PYTHONPATH=src python scripts/prepare_aeolus.py \
 ```
 
 ### 3. Primary Cross-Year Benchmark, Design Ablations & Multi-Seed Runs
-Neural models default to up to **20 epochs** with early stopping (**patience 5**) on 2023 validation MAE (`configs/default.yaml`):
+Neural models default to up to **15 epochs** with early stopping (**patience 4**) on 2023 validation MAE (`configs/default.yaml`):
 ```bash
 # Core 12 models + 3 design ablations (full_no_mask, full_l1, full_mse)
 PYTHONPATH=src python scripts/run_cross_year_benchmark.py \
     --data-dir data/processed_60m \
     --save-dir runs/cross_year_60m \
     --suite main+design \
-    --epochs 20 --patience 5
+    --epochs 15 --patience 4
 
 # Multi-seed stability replications (seeds 1024 & 2025)
 PYTHONPATH=src python scripts/run_cross_year_benchmark.py \
     --data-dir data/processed_60m \
     --save-dir runs/cross_year_60m \
     --suite multiseed \
-    --epochs 20 --patience 5
+    --epochs 15 --patience 4
 ```
 
 ### 4. Temporal Granularity (30-Min), Weather, Component & Window Sweeps
@@ -186,35 +189,37 @@ PYTHONPATH=src python scripts/prepare_ablations_fast.py \
 
 PYTHONPATH=src python scripts/run_cross_year_benchmark.py \
     --data-dir data/processed_30m --save-dir runs/ablation_30m \
-    --suite compact --epochs 20 --patience 5
+    --suite compact --epochs 15 --patience 4
 
 PYTHONPATH=src python scripts/run_cross_year_benchmark.py \
     --data-dir data/processed_60m_orig_weather --save-dir runs/ablation_orig_weather \
-    --suite compact --only full catboost_mae --epochs 20 --patience 5
+    --suite compact --only full catboost_mae --epochs 15 --patience 4
 
 PYTHONPATH=src python scripts/run_cross_year_benchmark.py \
     --data-dir data/processed_60m_all_weather --save-dir runs/ablation_all_weather \
-    --suite compact --only full catboost_mae --epochs 20 --patience 5
+    --suite compact --only full catboost_mae --epochs 15 --patience 4
 
 # Supplemental component ablations, 1h–24h / 15m–60m window sweep & Random Forest baseline
-python scripts/run_final_report_experiments.py --epochs 20 --only components windows rf
-python scripts/collect_final_report_measurements.py
+python scripts/run_final_report_experiments.py --epochs 15 --patience 4 --only components windows rf
 ```
 
 ### 5. Paper Baseline Adapters, Runtime Benchmark & Publication Figures
 ```bash
 # Paper-backed airport & flight-chain adapters (see docs/paper_baselines.md)
+PYTHONPATH=src python scripts/run_paper_baselines.py --fetch-stpn
 PYTHONPATH=src python scripts/run_paper_baselines.py \
     --models stpn lstm dst_gat --data-dir data/processed_60m \
-    --save-dir runs/paper_baselines --epochs 20 --patience 5
+    --save-dir runs/paper_baselines --epochs 15 --patience 4
 
 PYTHONPATH=src python scripts/prepare_chain_baseline.py
 PYTHONPATH=src python scripts/prepare_sgdan_neighbors.py
-PYTHONPATH=src python scripts/run_chain_baseline.py --model aeolus_chain --epochs 20 --patience 5
-PYTHONPATH=src python scripts/run_chain_baseline.py --model sgdan_flightnumber --epochs 20 --patience 5
+PYTHONPATH=src python scripts/run_chain_baseline.py --model aeolus_chain --epochs 15 --patience 4
+PYTHONPATH=src python scripts/run_chain_baseline.py --model sgdan_flightnumber --epochs 15 --patience 4
+PYTHONPATH=src python scripts/collect_external_baselines.py
 
 # Standardized single-GPU runtime & peak VRAM benchmark (Table 6)
 PYTHONPATH=src python scripts/benchmark_runtime_table6.py
+python scripts/collect_final_report_measurements.py
 
 # Recompute diagnostics from raw predictions or re-render unified subplot figures directly
 PYTHONPATH=src python scripts/analyze_defense_results.py
@@ -226,8 +231,8 @@ python scripts/render_report_figures.py
 ## Repository Structure
 
 ```text
-├── configs/default.yaml                        # Unified data, graph, model, and training config (20 epochs, patience 5)
-├── final_report.tex / final_report.pdf         # 12-page CS 534 final report LaTeX source & compiled PDF
+├── configs/default.yaml                        # Unified data, graph, model, and training config (15 epochs, patience 4)
+├── final_report.tex / final_report.pdf         # CS 534 report source & PDF (12 pages plus references)
 ├── proposal.tex / carrier_airport_spotlight.pdf# Earlier project proposal & midterm spotlight artifacts
 ├── docs/
 │   ├── methodology.md                          # Mathematical formulation & ablation matrix

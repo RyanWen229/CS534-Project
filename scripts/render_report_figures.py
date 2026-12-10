@@ -248,9 +248,9 @@ def render_fig5_design_ablations(design_data: dict, monthly: dict, fig_path: Pat
     b60 = ax.bar(xc - w / 2, v60, width=w, color="#6c757d", edgecolor="black", linewidth=0.5, label="60-min (K=6)")
     b30 = ax.bar(xc + w / 2, v30, width=w, color="#1b6ca8", edgecolor="black", linewidth=0.5, label="30-min (K=12)")
     for b, v in zip(b60, v60):
-        ax.text(b.get_x() + b.get_width() / 2 - 0.03, v + 0.04, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6)
+        ax.text(b.get_x() + b.get_width() / 2 - 0.10, v + 0.04, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6)
     for b, v in zip(b30, v30):
-        ax.text(b.get_x() + b.get_width() / 2 + 0.03, v + 0.04, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6)
+        ax.text(b.get_x() + b.get_width() / 2 + 0.10, v + 0.04, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6)
     ax.set_xticks(xc)
     ax.set_xticklabels([BAR_LABELS.get(m, m) for m in m_keys], rotation=18, ha="right", fontsize=8.9)
     ax.set_ylim(21.1, 23.45)
@@ -355,10 +355,10 @@ def render_fig2_subgroups(subgroups: dict, fig_path: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(9.0, 2.32), gridspec_kw={"wspace": 0.25})
 
     short_buckets = {
-        "Early/On-time (<=0m)": "≤0m",
-        "Minor (1-15m)": "1–15m",
-        "Moderate (15-60m)": "15–60m",
-        "Severe (>60m)": ">60m",
+        "Early/On-time (<=0m)": "≤0",
+        "Minor (1-15m)": "(0, 15]",
+        "Moderate (15-60m)": "(15, 60]",
+        "Severe (>60m)": ">60",
         "Unseen in 2022": "Unseen",
         "Sparse (1-99)": "1–99",
         "Medium (100-999)": "100–999",
@@ -366,7 +366,7 @@ def render_fig2_subgroups(subgroups: dict, fig_path: Path) -> None:
         "Top-15 Hubs": "Top-15",
         "Medium Hubs": "Medium",
         "Regional Spokes": "Spokes",
-        "Cold-Start Cell": "Cold\nCell",
+        "Cold-Start Cell": "Cold cell",
     }
 
     def _plot_grouped(ax, section_key: str, buckets: List[str], title: str, xlabel: str):
@@ -382,14 +382,14 @@ def render_fig2_subgroups(subgroups: dict, fig_path: Path) -> None:
                 edgecolor="black", linewidth=0.35, alpha=0.93,
             )
         ax.set_xticks(x)
-        ax.set_xticklabels([short_buckets.get(b, b) for b in buckets], fontsize=9.0)
+        ax.set_xticklabels([short_buckets.get(b, b) for b in buckets], rotation=22, ha="right", fontsize=8.8)
         ax.set_title(title)
         ax.set_xlabel(xlabel, fontsize=9.6)
 
     _plot_grouped(
         axes[0], "severity",
         ["Early/On-time (<=0m)", "Minor (1-15m)", "Moderate (15-60m)", "Severe (>60m)"],
-        "(a) By Delay Severity", "True Arrival Delay",
+        "(a) By Delay Severity", "True Arrival Delay (min)",
     )
     axes[0].set_ylabel("2024 Test MAE (min)")
 

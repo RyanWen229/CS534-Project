@@ -50,7 +50,7 @@ class ModelConfig:
 @dataclass
 class TrainingConfig:
     seed: int = 42
-    epochs: int = 20
+    epochs: int = 15
     snapshots_per_batch: int = 24
     max_flights_per_batch: int = 32768
     lr: float = 1.5e-3
@@ -58,7 +58,7 @@ class TrainingConfig:
     loss: str = "huber"  # huber | l1 | mse
     huber_delta: float = 15.0
     use_amp: bool = True
-    patience: int = 5
+    patience: int = 4
     grad_clip: float = 2.0
     num_workers: int = 2
     catboost_loss: str = "MAE"

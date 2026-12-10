@@ -12,6 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--epochs", type=int, default=15)
+    parser.add_argument("--patience", type=int, default=4)
     parser.add_argument("--only", nargs="+", choices=("components", "windows", "rf"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
@@ -41,7 +42,8 @@ def main():
     def benchmark(cache, output, suite, *models):
         flags = ["--only", *models] if models else []
         run("run_cross_year_benchmark", "--data-dir", cache, "--save-dir", output,
-            "--suite", suite, "--snapshots-per-batch", args.batch, "--epochs", args.epochs, *flags)
+            "--suite", suite, "--snapshots-per-batch", args.batch,
+            "--epochs", args.epochs, "--patience", args.patience, *flags)
 
     def components():
         benchmark(cache, reference, "components")
