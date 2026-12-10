@@ -1,4 +1,4 @@
-# Hierarchical Dual-Graph Spatio-Temporal Networks for Short-Horizon Flight Delay Prediction
+# Hierarchical Dual-Graph Networks for Short-Horizon Flight Arrival Delay Prediction
 
 **Authors:** Shenghan Wen, Oliver Sun, Zanxu Wang (Emory University, CS 534 Final Project)
 
