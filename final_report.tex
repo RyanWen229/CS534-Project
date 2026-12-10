@@ -174,19 +174,19 @@ Figure~\ref{fig:arch_flow} traces how the cell state $\mathbf{z}_{c,a}(b)$ feeds
 \begin{tikzpicture}[
   box/.style={draw=black!70, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum height=1.15cm, fill=gray!8},
   apt/.style={draw=blue!65!black, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum height=0.98cm, fill=blue!7},
-  aptproj/.style={draw=blue!65!black, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum height=0.68cm, fill=blue!4},
+  aptproj/.style={draw=blue!65!black, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum height=0.62cm, fill=blue!4},
   air/.style={draw=teal!70!black, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum height=0.98cm, fill=teal!7},
-  airproj/.style={draw=teal!70!black, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum height=0.68cm, fill=teal!4},
+  airproj/.style={draw=teal!70!black, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum height=0.62cm, fill=teal!4},
   gate/.style={draw=orange!80!black, line width=0.9pt, rounded corners=3.5pt, align=center, font=\footnotesize, inner sep=5pt, minimum height=1.35cm, fill=orange!10},
   head/.style={draw=black!80, line width=0.8pt, rounded corners=3pt, align=center, font=\footnotesize, inner sep=5pt, minimum height=1.55cm, fill=gray!14},
-  sched/.style={draw=black!60, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3pt, fill=gray!6},
+  sched/.style={draw=black!60, rounded corners=2.5pt, align=center, font=\scriptsize, inner sep=3.2pt, fill=gray!6},
   arr/.style={-{Stealth[length=2.0mm]}, thick, draw=black!80},
   aptarr/.style={-{Stealth[length=2.0mm]}, thick, draw=blue!65!black},
   airarr/.style={-{Stealth[length=2.0mm]}, thick, draw=teal!70!black},
-  lbl/.style={font=\scriptsize, inner sep=1.2pt, fill=white}
+  lbl/.style={font=\scriptsize, inner sep=1.3pt, fill=white}
 ]
   % Column 1: Cell Temporal Encoder
-  \node[box, text width=3.25cm] (z) at (0, 0) {%
+  \node[box, text width=3.20cm] (z) at (0, 0) {%
     \textbf{Cell Temporal}\\
     \textbf{Encoder}\\
     $\mathbf{z}_{c,a}(b)\in\mathbb{R}^{64}$\\
@@ -196,57 +196,57 @@ Figure~\ref{fig:arch_flow} traces how the cell state $\mathbf{z}_{c,a}(b)$ feeds
   };
 
   % Upper Branch: Airport Pool -> Graph 1 -> u_apt + direct skip to Readout
-  \node[apt, text width=3.40cm] (aptpool) at (4.55, 3.25) {%
+  \node[apt, text width=3.35cm] (aptpool) at (4.35, 3.60) {%
     \textbf{Airport Supernode}\\
     \textbf{Pool:} $\mathbf{s}_a(b)$ (316 apts)\\
     LOO peers $\mathbf{s}^{-c}_a(b)$
   };
 
-  \node[apt, text width=3.35cm] (gapt) at (8.75, 3.25) {%
+  \node[apt, text width=3.35cm] (gapt) at (9.05, 3.60) {%
     \textbf{Graph 1 ($\mathcal{G}_{\text{apt}}$)}\\
     Edge-GAT (6,853 edges)\\
     $\mathbf{s}_a(b) \to \tilde{\mathbf{s}}_a(b)$
   };
 
-  \node[aptproj, text width=3.50cm, minimum height=0.60cm] (uapt) at (12.80, 1.98) {%
+  \node[aptproj, text width=3.55cm] (uapt) at (13.30, 2.22) {%
     \textbf{Airport Context}\\
     $\mathbf{u}^{\text{apt}}_{c,a} = \text{Proj}_{\text{apt}}([\mathbf{s}^{-c}_a, \tilde{\mathbf{s}}_a])$
   };
 
   % Lower Branch: Graph 2 & Airline Pool -> u_air + direct skip to Readout
-  \node[air, text width=3.50cm] (gflow) at (6.55, -1.98) {%
+  \node[air, text width=3.50cm] (gflow) at (6.70, -2.22) {%
     \textbf{Graph 2 ($\mathcal{G}_{\text{flow}}$)}\\
     Edge-GAT on 1,794 cells\\
     7,752 edges $\to \mathbf{m}^{\text{flow}}_{c,a}(b)$
   };
 
-  \node[air, text width=3.50cm] (airpool) at (6.55, -3.55) {%
+  \node[air, text width=3.50cm] (airpool) at (6.70, -3.90) {%
     \textbf{Airline Supernode}\\
     \textbf{Pool:} $\mathbf{s}_c(b)$ (17 airlines)
   };
 
-  \node[airproj, text width=3.50cm, minimum height=0.60cm] (uair) at (12.80, -1.98) {%
+  \node[airproj, text width=3.55cm] (uair) at (13.30, -2.22) {%
     \textbf{Airline Context}\\
     $\mathbf{u}^{\text{air}}_{c,a} = \text{Proj}_{\text{air}}([\mathbf{m}^{\text{flow}}_{c,a}, \mathbf{s}_c])$
   };
 
   % Center-Right Standalone Unit: Gated Fusion
-  \node[gate, text width=4.10cm] (fuse) at (12.80, 0.0) {%
+  \node[gate, text width=4.15cm] (fuse) at (13.30, 0.0) {%
     \textbf{Gated Fusion Unit}\\
     {\scriptsize $\mathbf{g}^{\text{apt}}\!=\!\sigma(\mathbf{W}_{g,\text{apt}}[\mathbf{z}_{c,a},\mathbf{u}^{\text{apt}}_{c,a}])$}\\
     {\scriptsize $\mathbf{g}^{\text{air}}\!=\!\sigma(\mathbf{W}_{g,\text{air}}[\mathbf{z}_{c,a},\mathbf{u}^{\text{air}}_{c,a}])$}\\
     $\mathbf{h}_{c,a}\!=\!\text{LN}(\mathbf{z}_{c,a}\!+\!\mathbf{g}^{\text{apt}}\!\odot\!\mathbf{u}^{\text{apt}}_{c,a}\!+\!\mathbf{g}^{\text{air}}\!\odot\!\mathbf{u}^{\text{air}}_{c,a})$
   };
 
-  % Rightmost Column: Flight Readout + Target Schedule
-  \node[head, text width=3.95cm] (readout) at (18.25, 0.0) {%
+  % Rightmost Column: Flight Readout + Target Schedule (placed left of bottom skip line so zero overlap)
+  \node[head, text width=3.95cm] (readout) at (19.25, 0.0) {%
     \textbf{Flight Readout}\\
     $[\mathbf{h}_{c,o},\mathbf{h}_{c,d},\tilde{\mathbf{s}}_o,\tilde{\mathbf{s}}_d,\mathbf{s}_c,\phi(T_f)]$\\
     {\scriptsize $384\text{-d} \to \text{3-layer MLP}$}\\
     $\longrightarrow \hat{y}_f$ (\texttt{ARR\_DELAY})
   };
 
-  \node[sched] (sched) at (18.25, -1.85) {Flight schedule $\phi(T_f)$};
+  \node[sched] (sched) at (18.25, -2.22) {Flight schedule $\phi(T_f)$};
 
   % Planar non-overlapping routing from Cell Encoder
   \draw[aptarr] (z.north) |- (aptpool.west);
@@ -256,20 +256,20 @@ Figure~\ref{fig:arch_flow} traces how the cell state $\mathbf{z}_{c,a}(b)$ feeds
 
   % Airport branch internal & dual outputs (to u_apt -> Gated Fusion AND directly to Readout)
   \draw[aptarr] (aptpool.east) -- node[lbl, above]{$\mathbf{s}_a$} (gapt.west);
-  \draw[aptarr, dashed] (aptpool.south) |- node[lbl, pos=0.72, below]{LOO peers $\mathbf{s}^{-c}_a$} ([yshift=-0.12cm]uapt.west);
-  \draw[aptarr] ([xshift=0.65cm]gapt.south) |- node[lbl, pos=0.80, above]{$\tilde{\mathbf{s}}_a$} ([yshift=0.12cm]uapt.west);
-  \draw[aptarr] (uapt.south) -- node[lbl, right, xshift=1pt]{$\mathbf{u}^{\text{apt}}_{c,a}$} (fuse.north);
+  \draw[aptarr, dashed] (aptpool.south) |- node[lbl, pos=0.70, below]{LOO peers $\mathbf{s}^{-c}_a$} ([yshift=-0.13cm]uapt.west);
+  \draw[aptarr] ([xshift=0.65cm]gapt.south) |- node[lbl, pos=0.78, above]{$\tilde{\mathbf{s}}_a$} ([yshift=0.13cm]uapt.west);
+  \draw[aptarr] (uapt.south) -- node[lbl, right, xshift=1.5pt]{$\mathbf{u}^{\text{apt}}_{c,a}$} (fuse.north);
   \draw[aptarr] (gapt.east) -| node[lbl, pos=0.28, above]{direct airport skip $\tilde{\mathbf{s}}_o, \tilde{\mathbf{s}}_d$} (readout.north);
 
   % Airline branch internal & dual outputs (to u_air -> Gated Fusion AND directly to Readout)
   \draw[airarr] ([yshift=0.10cm]gflow.east) -- node[lbl, above]{$\mathbf{m}^{\text{flow}}_{c,a}$} ([yshift=0.10cm]uair.west);
-  \draw[airarr, dashed] ([yshift=0.14cm]airpool.east) -- ++(1.10,0) |- node[lbl, pos=0.74, below]{$\mathbf{s}_c$} ([yshift=-0.12cm]uair.west);
-  \draw[airarr] (uair.north) -- node[lbl, right, xshift=1pt]{$\mathbf{u}^{\text{air}}_{c,a}$} (fuse.south);
-  \draw[airarr] ([yshift=-0.12cm]airpool.east) -- node[lbl, pos=0.38, above]{direct airline skip $\mathbf{s}_c$} ++(9.10,0) -| ([xshift=0.65cm]readout.south);
+  \draw[airarr, dashed] ([yshift=0.15cm]airpool.east) -- ++(1.15,0) |- node[lbl, pos=0.74, below]{$\mathbf{s}_c$} ([yshift=-0.13cm]uair.west);
+  \draw[airarr] (uair.north) -- node[lbl, right, xshift=1.5pt]{$\mathbf{u}^{\text{air}}_{c,a}$} (fuse.south);
+  \draw[airarr] ([yshift=-0.10cm]airpool.east) -| node[lbl, pos=0.26, above]{direct airline skip $\mathbf{s}_c$} ([xshift=1.35cm]readout.south);
 
   % Gated Fusion & Flight Schedule to Readout
   \draw[arr] (fuse.east) -- node[lbl, above]{$\mathbf{h}_{c,o},\mathbf{h}_{c,d}$} (readout.west);
-  \draw[arr] (sched.north) -- (readout.south);
+  \draw[arr] (sched.north) -- ([xshift=-1.00cm]readout.south);
 \end{tikzpicture}%
 }
 \caption{Architecture of \textbf{HierDualFlightNet}. The cell temporal encoder produces $\mathbf{z}_{c,a}(b)$ for 1,794 carrier-airport cells, feeding the Airport branch (blue) and Airline branch (teal). Both branches project context vectors ($\mathbf{u}^{\text{apt}}_{c,a}, \mathbf{u}^{\text{air}}_{c,a}$) into the standalone Gated Fusion Unit to update cell states $\mathbf{h}_{c,a}(b)$, while simultaneously sending supernode states ($\tilde{\mathbf{s}}_o, \tilde{\mathbf{s}}_d$ and $\mathbf{s}_c$) directly to the flight readout.}
